@@ -56,3 +56,12 @@ Caricate da Claude durante review e generazione di codice.
 **Contesto:** Il progetto è su Next.js 16.2.2, dove il file convention `middleware.ts` è stato rinominato `proxy.ts` (funzione `proxy` invece di `middleware`). Vedi anche l'avviso in `AGENTS.md` sulle breaking change di questa versione rispetto al training data.
 **Regola:** Prima di scrivere codice che tocca route protection, rendering statico/dinamico, o altre API Next.js non toccate di recente, controllare `node_modules/next/dist/docs/` (dopo `npm install`) invece di fare affidamento sulla conoscenza pregressa.
 **Esempio concreto già incontrato:** i Server Component senza una Request-time API esplicita (es. `prisma.user.count()` da solo, senza `cookies()`/`headers()`) possono essere prerenderizzati staticamente al build in questa versione — serve `await connection()` da `next/server` per forzare la valutazione a request-time (vedi `src/app/login/page.tsx` e `src/app/setup/page.tsx`).
+
+### Lavoro via Dot Git: percorsi con parentesi quadre, tag e push
+**Contesto:** commit, tag e push fatti dai Dot Git su TimeSheet, con la console attiva.
+**Regola:**
+- I percorsi con parentesi quadre (es. `src/app/calendario/[date]/page.tsx`) non si mettono in stage dal Dot Git: la console nega `git add`, anche con `-u` o `:(literal)`. Questi file li committa l'utente a mano.
+- La console nega anche `git cat-file` e `git tag -n`.
+- Tag e push li fa l'utente.
+- Prima di committare verificare il ramo: il Dot Git ha già committato su `main` prima di creare il ramo.
+**Perché diverge dalle libs globali:** vincolo dei permessi della console su questo repo, non una regola di stack.

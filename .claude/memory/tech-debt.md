@@ -112,6 +112,26 @@ solo passando la chiave esplicita (`ssh -i ~/.ssh/id_ed25519_pi5_casaos`), l'age
 
 <!-- Miglioramenti non urgenti, pulizia, refactoring cosmetici -->
 
+### Git: hook di commit lento, timeout a circa 2 minuti
+**Priorità:** Bassa
+**Area:** Git, hook di commit
+**Data:** 2026-11-11
+**Introdotto da:** sessione T-0003, commit di rilascio 1de1cd3 (exit 143 dopo circa 2 minuti; il commit è stato creato comunque)
+**Descrizione:** Il `git commit` supera il timeout del Dot Git, ma il commit riesce. Causa probabile: un hook lento, non ancora verificata.
+**Perché rimandato:** non blocca il lavoro, il commit riesce.
+**Impatto attuale:** rischio di ripetere il commit o di credere che sia fallito.
+**Risoluzione suggerita:** cronometrare `git commit` a mano, individuare l'hook lento e limitarlo ai file in stage o spostarlo in CI.
+
+### Rami git da chiudere dopo il rilascio 1.5.0
+**Priorità:** Bassa
+**Area:** Git
+**Data:** 2026-11-11
+**Introdotto da:** merge --no-ff b0ccb57 di `feat/riepilogo-mensile` su main, sessione T-0002/T-0003
+**Descrizione:** Restano il ramo `feat/riepilogo-mensile` (locale e su origin) e il ramo locale `chore/t0001-consoleclaude`.
+**Perché rimandato:** non tocca il codice; si cancella a mano dopo il push di v1.5.0.
+**Impatto attuale:** disordine nei rami e confusione su cosa è già mergiato.
+**Risoluzione suggerita:** dopo il push, `git branch -d` sui rami locali mergiati e `git push origin --delete` su quello remoto, a mano dall'utente.
+
 ### Reconcile di claude-libs con `modules: []` non verificato
 **Priorità:** Bassa
 **Area:** Config / librerie

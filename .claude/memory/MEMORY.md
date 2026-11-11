@@ -8,7 +8,7 @@
 **Stack:** nextjs
 **Repo:** F:/Root Progetti/PROJECTS/TimeSheet
 **Team:** [chi lavora al progetto]
-**Ultimo aggiornamento:** 2026-09-25
+**Ultimo aggiornamento:** 2026-11-11
 
 ## Contesto rapido
 
@@ -46,3 +46,4 @@ TimeSheet è un'applicazione per la gestione delle schede attività: registrazio
   `sudo`, e il digest dell'immagine per il rollback.
 - Su CasaOS/Pi, un semplice **restart** del container non rilegge `docker-compose.yml` — serve `docker compose up -d` per far applicare modifiche alle env var (vedi [[tech-debt]]). `deploy_app` del MCP `pi-deploy` fallisce per permessi su `/DATA/AppData/timesheet`, quindi le modifiche a compose/env vanno fatte a mano dall'utente.
 - Quando non si è sulla stessa rete wifi del Pi, usare il server MCP `mcp__pi-deploy-remote__*` (IP pubblico + port-forward, porta 8888) invece di `mcp__pi-deploy__*` (default, IP LAN) — vedi [[decisions]]. Config in `~/.claude.json`, fuori dal repo; richiede riavvio sessione dopo modifiche.
+- **Procedura di backup collaudata (2026-11-11)**: sul Pi `sqlite3` non c'è, quindi l'integrity check si fa con `python3` (modulo sqlite3). Il DB è in `journal_mode delete`: non ci sono file `-wal`/`-shm` da copiare. Vanno copiati anche i volumi Caddy `timesheet_caddy-data` e `timesheet_caddy-config`. Serve `images.txt` con i digest delle immagini per il rollback.
