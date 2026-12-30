@@ -39,12 +39,12 @@ Aggiornato da `/session-end`.
 **Risoluzione suggerita:** Una chiavetta USB collegata al Pi come seconda destinazione.
 
 ### `prisma/timesheet.db` resta nella cronologia git
-**Priorità:** Media
+**Priorità:** Bassa
 **Area:** Repository
 **Data:** 2026-12-30
 **Introdotto da:** commit storici, precedenti al `.gitignore` attuale
 **Descrizione:** Il file non è più tracciato (ignorato, e `prepare-standalone.mjs` lo genera vuoto se manca), ma le versioni vecchie si scaricano ancora dai commit e dai tag del repo pubblico.
-**Perché rimandato:** Toglierle richiede di riscrivere la cronologia e un push forzato: decide l'utente.
+**Perché rimandato:** Toglierle richiede di riscrivere la cronologia e un push forzato. Il 2026-12-30 l'utente ha deciso che non serve: non riproporlo.
 **Impatto attuale:** Pochi dati di sviluppo (al massimo 2 clienti, 4 progetti, 2 voci), nessun utente né password.
 **Risoluzione suggerita:** `git filter-repo --invert-paths --path prisma/timesheet.db`, poi push forzato di rami e tag.
 
