@@ -26,6 +26,14 @@ Aggiornato da `/session-end`.
 
 ## Media priorità
 
+### A volte la pagina non si aggiorna dopo un salvataggio
+**Priorità:** Media
+**Area:** server action + `useTransition` (visto in `AddTaskForm` e `TaskCard`, su `/oggi`); Next 16.2.2, React 19.2.4
+**Data:** 2026-12-30
+**Introdotto da:** anteriore al ramo `fix/verifica-ui` (riprodotto anche su `309c22d`)
+**Descrizione:** Il server salva e risponde 200, ma la transition non si conclude: la pagina mostra i dati vecchi finché non si ricarica. I dati non si perdono. Prove automatiche su build locale, con più schede insieme: 3 su 68 sul codice precedente; su quello attuale 3 su 60 e 0 su 72 in due giri. Causa non ancora trovata.
+**Risoluzione suggerita:** Provare prima una versione più recente di Next in una copia, ripetendo la stessa sequenza (crea attività, salva, ricarica, salva la stima) almeno 200 volte; se resta, isolare il caso.
+
 <!-- Item che introducono rischio o duplicazione ma non bloccano -->
 
 ### Backup dell'istanza vera sullo stesso disco dei dati
