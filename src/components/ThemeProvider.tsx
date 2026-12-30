@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useSyncExternalStore } from 'react';
+import { createContext, useCallback, useContext, useLayoutEffect, useSyncExternalStore } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { themes, DEFAULT_THEME_ID, type Theme } from '@/lib/themes';
 
@@ -59,6 +59,14 @@ const defaultTheme = themes.find((t) => t.id === DEFAULT_THEME_ID)!;
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const storedId = useSyncExternalStore(subscribe, getStoredThemeId, getServerThemeId);
   const theme = themes.find((t) => t.id === storedId) ?? defaultTheme;
+
+  // ThemeScript non gira quando React ricostruisce il documento nel browser (`notFound()` o un
+  // errore durante il render): senza questo la pagina userebbe i colori di riserva di globals.css.
+  // Si legge lo storage e non `theme`, che durante l'idratazione vale ancora il default.
+  useLayoutEffect(() => {
+    const id = getStoredThemeId();
+    applyTheme(themes.find((t) => t.id === id) ?? defaultTheme);
+  }, [storedId]);
 
   const setTheme = useCallback((t: Theme) => {
     applyTheme(t);
