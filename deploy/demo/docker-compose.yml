@@ -1,0 +1,66 @@
+# Demo pubblica di TimeSheet: dati finti, nessun legame con l'istanza personale.
+#
+# Il database sta in RAM (tmpfs): ogni avvio riparte dai dati di `seed.cjs`, e il container si
+# riavvia da solo ogni notte alle 04:00 (vedi `start.sh`). Non c'è nessun volume da salvare.
+#
+# Avvio:  cp .env.example .env  →  imposta DEMO_PASSWORD  →  docker compose up -d
+# Va avviato prima di `deploy/cloudflared`, che si collega alla rete creata qui.
+name: timesheet-demo
+
+services:
+  timesheet-demo:
+    # Tag fisso, non `latest`: la demo cambia versione solo quando lo si decide.
+    image: ghcr.io/gioixxx/timesheet:${TIMESHEET_DEMO_TAG:-sha-b0ccb57}
+    container_name: timesheet-demo
+    # Sostituisce l'entrypoint dell'immagine: prepara i dati finti prima di aprire la porta,
+    # così /setup non è mai raggiungibile con il database ancora senza utenti.
+    entrypoint: ["sh", "/app/demo/start.sh"]
+    user: "1000:1000"
+    init: true
+    environment:
+      DATABASE_URL: file:///data/timesheet.db
+      TZ: Europe/Rome
+      AUTH_ENABLED: "true"
+      EMAIL_ENABLED: "false"
+      TIMESHEET_DEMO: "true"
+      DEMO_USERNAME: ${DEMO_USERNAME:-demo}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?imposta DEMO_PASSWORD nel .env}
+      # Prisma cercherebbe aggiornamenti in rete, che qui non c'è.
+      CHECKPOINT_DISABLE: "1"
+      HOME: /tmp
+    volumes:
+      - ./start.sh:/app/demo/start.sh:ro
+      - ./seed.cjs:/app/demo/seed.cjs:ro
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700,size=64m
+      - /tmp:uid=1000,gid=1000,mode=0700,size=64m
+      - /app/.next/cache:uid=1000,gid=1000,mode=0700,size=64m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 200
+    # Nessuna porta sull'host: la raggiunge solo cloudflared, dalla rete interna.
+    expose:
+      - "3000"
+    networks:
+      - demo
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3000/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+networks:
+  demo:
+    name: timesheet-demo
+    # Senza uscita: dalla demo non si raggiungono né internet né la rete di casa.
+    internal: true
+    # E senza indirizzo del Pi sulla rete: altrimenti dal gateway si arriverebbe ai suoi servizi
+    # (SSH, CasaOS, Nextcloud…). Richiede Docker 28 o successivo.
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated

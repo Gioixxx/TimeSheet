@@ -1,0 +1,47 @@
+# Cloudflare Tunnel `pi-demo`: unico ingresso per tutti i progetti sotto gioix.dev.
+#
+# È cloudflared a collegarsi verso Cloudflare, quindi sul router non si apre nessuna porta.
+# Gli indirizzi pubblici non stanno qui: si assegnano al tunnel su Cloudflare
+#   timesheet-demo.gioix.dev → http://timesheet-demo:3000   demo, aperta a tutti
+#   timesheet.gioix.dev      → http://timesheet:3000        istanza vera, dietro Cloudflare Access
+#
+# Avvio:  cp .env.example .env  →  incolla TUNNEL_TOKEN  →  docker compose up -d
+#
+# Nuovo progetto: il suo compose crea una rete interna propria, che va aggiunta qui sotto in
+# entrambi gli elenchi `networks`. Una rete per progetto: così non si vedono tra loro.
+name: cloudflared
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    container_name: cloudflared
+    command: tunnel --no-autoupdate --metrics 127.0.0.1:2000 run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?imposta TUNNEL_TOKEN nel .env}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    networks:
+      - egress
+      - timesheet-demo
+      - timesheet
+    restart: unless-stopped
+    healthcheck:
+      # Vero solo se il tunnel è davvero collegato a Cloudflare.
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+networks:
+  # L'unica rete con accesso a internet.
+  egress:
+  timesheet-demo:
+    external: true
+  # Rete dello stack personale, creata dal docker-compose.yml nella radice del repo.
+  timesheet:
+    name: timesheet_default
+    external: true
