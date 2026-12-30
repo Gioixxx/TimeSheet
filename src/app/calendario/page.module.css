@@ -34,8 +34,8 @@
 
 .todayLink {
   font-size: 0.72rem;
-  color: var(--primary);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: var(--primary-text);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   border-radius: 99px;
   padding: 1px 7px;
   transition: background 0.15s;
@@ -59,7 +59,7 @@
 
 .navBtn:hover {
   color: var(--text);
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: var(--border-strong);
 }
 
 /* Stats */
@@ -167,7 +167,7 @@
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--text-muted);
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--bg-surface);
   border-left: 1px solid var(--border);
 }
 
@@ -178,9 +178,9 @@
   gap: 3px;
   font-size: 0.6rem;
   font-weight: 600;
-  color: var(--primary-hover);
+  color: var(--primary-text);
   background: var(--primary-glow);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
   border-radius: 99px;
   padding: 1px 5px;
   max-width: 100%;
@@ -192,11 +192,11 @@
 }
 
 .cellEmpty {
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--bg-surface);
 }
 
 .cellWeekend {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-surface);
 }
 
 .cellWeekend .cellDay {
@@ -209,13 +209,13 @@
 }
 
 .cellHoliday .cellDay {
-  color: #f59e0b;
+  color: var(--amber-text);
 }
 
 .cellFestivo {
   font-size: 0.58rem;
   font-weight: 600;
-  color: #f59e0b;
+  color: var(--amber-text);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   line-height: 1;
@@ -229,7 +229,7 @@
 }
 
 .cellClickable:hover {
-  outline: 1px solid rgba(99, 102, 241, 0.45);
+  outline: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
   outline-offset: -1px;
   filter: brightness(1.14);
 }
@@ -240,7 +240,7 @@
 }
 
 .cellToday .cellDay {
-  color: var(--primary-hover);
+  color: var(--primary-text);
   font-weight: 700;
 }
 
@@ -260,7 +260,7 @@
 .cellOvertime {
   font-size: 0.62rem;
   font-weight: 700;
-  color: #f59e0b;
+  color: var(--amber-text);
   line-height: 1;
   margin-top: 1px;
 }
@@ -270,25 +270,25 @@
   background: rgba(59, 130, 246, 0.08);
 }
 .colorLow .cellDay { color: var(--text); }
-.colorLow .cellHours { color: #60a5fa; }
+.colorLow .cellHours { color: var(--info-text); }
 
 .colorMid {
-  background: rgba(99, 102, 241, 0.12);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 .colorMid .cellDay { color: var(--text); }
-.colorMid .cellHours { color: var(--primary-hover); }
+.colorMid .cellHours { color: var(--primary-text); }
 
 .colorHigh {
-  background: rgba(99, 102, 241, 0.22);
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
 }
 .colorHigh .cellDay { color: var(--text); }
-.colorHigh .cellHours { color: var(--primary-hover); }
+.colorHigh .cellHours { color: var(--primary-text); }
 
 .colorFull {
   background: rgba(16, 185, 129, 0.15);
 }
 .colorFull .cellDay { color: var(--text); }
-.colorFull .cellHours { color: var(--success); }
+.colorFull .cellHours { color: var(--success-text); }
 
 /* Legend */
 .legend {

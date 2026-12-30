@@ -40,7 +40,7 @@
 .foldSection {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--bg-surface);
   overflow: hidden;
 }
 
@@ -83,7 +83,7 @@
 
 .foldSummary:hover {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-surface);
 }
 
 .foldSummaryIcon {
@@ -108,8 +108,8 @@
 }
 
 .nlTextarea {
-  background: rgba(99, 102, 241, 0.06);
-  border: 1px solid rgba(99, 102, 241, 0.22);
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
   border-radius: var(--radius-sm);
   color: var(--text);
   font-family: inherit;
@@ -176,23 +176,23 @@
 }
 
 .nlButton {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-surface);
   color: var(--text);
 }
 
 .nlButton:hover:not(:disabled) {
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
   background: var(--primary-glow);
 }
 
 .nlButtonPrimary {
-  background: rgba(99, 102, 241, 0.2);
-  border-color: rgba(99, 102, 241, 0.45);
-  color: var(--primary-hover);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  color: var(--primary-text);
 }
 
 .nlButtonPrimary:hover:not(:disabled) {
-  background: rgba(99, 102, 241, 0.3);
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .nlButton:disabled,
@@ -243,7 +243,7 @@
 
 .input,
 .textarea {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -264,7 +264,7 @@
 .textarea:focus {
   border-color: var(--border-focus);
   box-shadow: 0 0 0 3px var(--primary-glow);
-  background: rgba(99, 102, 241, 0.04);
+  background: color-mix(in srgb, var(--primary) 4%, transparent);
   transition: border-color 0.15s, box-shadow 0.15s, background 0.2s;
 }
 
@@ -320,7 +320,7 @@
 }
 
 .submitButton {
-  background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, var(--primary-solid) 0%, #7c3aed 100%);
   border: none;
   border-radius: var(--radius-sm);
   color: #fff;
@@ -355,13 +355,13 @@
 
 .submitButton:hover:not(:disabled) {
   filter: brightness(1.15);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 40%, transparent);
   transform: translateY(-1px);
 }
 
 .submitButton:active:not(:disabled) {
   transform: scale(0.97) translateY(0);
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .submitButton:disabled {
@@ -395,7 +395,7 @@
 }
 
 .chip {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 99px;
   color: var(--text-muted);
@@ -408,9 +408,9 @@
 }
 
 .chip:hover {
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
   background: var(--primary-glow);
-  color: var(--primary-hover);
+  color: var(--primary-text);
   transform: scale(1.04);
 }
 

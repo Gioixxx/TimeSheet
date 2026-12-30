@@ -20,7 +20,7 @@
 }
 
 .title svg {
-  color: var(--primary-hover);
+  color: var(--primary-text);
 }
 
 .text {
@@ -53,7 +53,7 @@
 
 .choice {
   background: var(--bg-surface-hover);
-  color: var(--primary-hover);
+  color: var(--primary-text);
   border-color: var(--border-focus);
 }
 

@@ -26,8 +26,8 @@
 
 .todayLink {
   font-size: 0.72rem;
-  color: var(--primary);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: var(--primary-text);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   border-radius: 99px;
   padding: 1px 7px;
   transition: background 0.15s;
@@ -51,7 +51,7 @@
 
 .navBtn:hover {
   color: var(--text);
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: var(--border-strong);
 }
 
 /* Sotto i 500px il titolo non deve imporre una larghezza minima che spinga fuori dallo schermo. */

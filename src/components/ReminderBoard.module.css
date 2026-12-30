@@ -10,7 +10,7 @@
 }
 
 .board:hover {
-  border-color: rgba(99, 102, 241, 0.2);
+  border-color: color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .boardHeader {
@@ -37,9 +37,9 @@
 
 .boardCount {
   background: var(--primary-glow);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   border-radius: 99px;
-  color: var(--primary-hover);
+  color: var(--primary-text);
   font-size: 0.68rem;
   font-weight: 700;
   padding: 1px 7px;
@@ -63,8 +63,8 @@
 }
 
 .reminderItem {
-  background: rgba(99, 102, 241, 0.04);
-  border: 1px solid rgba(99, 102, 241, 0.15);
+  background: color-mix(in srgb, var(--primary) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-left: 3px solid var(--primary);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
@@ -73,8 +73,8 @@
 }
 
 .reminderItem:hover {
-  border-color: rgba(99, 102, 241, 0.3);
-  background: rgba(99, 102, 241, 0.07);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
 }
 
 .reminderPast {
@@ -130,7 +130,7 @@
   align-items: center;
   gap: 3px;
   font-size: 0.62rem;
-  color: #10b981;
+  color: var(--success-text);
   background: rgba(16, 185, 129, 0.1);
   border: 1px solid rgba(16, 185, 129, 0.2);
   border-radius: 99px;
@@ -151,7 +151,7 @@
   background: rgba(16, 185, 129, 0.1);
   border: 1px solid rgba(16, 185, 129, 0.2);
   border-radius: var(--radius-xs);
-  color: #10b981;
+  color: var(--success-text);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.68rem;
@@ -167,7 +167,7 @@
 .reminderDeleteBtn {
   background: none;
   border: none;
-  color: rgba(239, 68, 68, 0.4);
+  color: var(--text-muted);
   cursor: pointer;
   padding: 2px 5px;
   border-radius: var(--radius-xs);
@@ -192,9 +192,9 @@
   align-items: center;
   gap: 5px;
   background: var(--primary-glow);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
   border-radius: var(--radius-sm);
-  color: var(--primary-hover);
+  color: var(--primary-text);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.75rem;
@@ -204,23 +204,23 @@
 }
 
 .addBtn:hover {
-  background: rgba(99, 102, 241, 0.2);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .addForm {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: rgba(99, 102, 241, 0.04);
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  background: color-mix(in srgb, var(--primary) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   margin-top: 8px;
 }
 
 .addInput {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  background: var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: var(--radius-xs);
   color: var(--text);
   font-family: inherit;
@@ -236,12 +236,7 @@
 }
 
 .addInput:focus {
-  border-color: rgba(99, 102, 241, 0.5);
-}
-
-/* Override per datetime-local - rispetta il color scheme */
-.addInput[type="datetime-local"] {
-  color-scheme: dark;
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 .addRow {
@@ -264,10 +259,10 @@
 }
 
 .quickBtn {
-  background: rgba(99, 102, 241, 0.1);
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: var(--radius-xs);
-  color: var(--primary-hover);
+  color: var(--primary-text);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.68rem;
@@ -277,7 +272,7 @@
 }
 
 .quickBtn:hover {
-  background: rgba(99, 102, 241, 0.2);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .addActions {
@@ -287,7 +282,7 @@
 }
 
 .addCancelBtn {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   color: var(--text-muted);
@@ -299,7 +294,7 @@
 }
 
 .addCancelBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bg-surface-hover);
 }
 
 .addSaveBtn {
@@ -307,9 +302,9 @@
   align-items: center;
   gap: 4px;
   background: var(--primary-glow);
-  border: 1px solid rgba(99, 102, 241, 0.4);
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
   border-radius: var(--radius-xs);
-  color: var(--primary-hover);
+  color: var(--primary-text);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.78rem;
@@ -319,7 +314,7 @@
 }
 
 .addSaveBtn:hover:not(:disabled) {
-  background: rgba(99, 102, 241, 0.3);
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .addCancelBtn:disabled,
@@ -334,9 +329,9 @@
   align-items: center;
   gap: 3px;
   font-size: 0.62rem;
-  color: var(--primary-hover);
+  color: var(--primary-text);
   background: var(--primary-glow);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
   border-radius: 99px;
   padding: 1px 6px;
   flex-shrink: 0;
@@ -351,8 +346,8 @@
 }
 
 .addSelect {
-  background: var(--bg-card, #0f1120);
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: var(--radius-xs);
   color: var(--text);
   font-family: inherit;
@@ -363,21 +358,20 @@
   min-width: 120px;
   transition: border-color 0.15s;
   cursor: pointer;
-  color-scheme: dark;
 }
 
 .addSelect:focus {
-  border-color: rgba(99, 102, 241, 0.5);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 .addSelect option {
-  background: var(--bg-card, #0f1120);
-  color: var(--text, #e2e8f0);
+  background: var(--bg-elevated);
+  color: var(--text);
 }
 
 /* ── Edit dialog ─────────────────────────────────────────────────────── */
 .editDialog {
-  background: var(--bg-card, #0f1120);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
@@ -453,7 +447,7 @@
 }
 
 .editInput {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -466,16 +460,12 @@
 }
 
 .editInput:focus {
-  border-color: rgba(99, 102, 241, 0.5);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
   box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
-.editInput[type="datetime-local"] {
-  color-scheme: dark;
-}
-
 .editSelect {
-  background: var(--bg-card, #0f1120);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -486,17 +476,16 @@
   outline: none;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
-  color-scheme: dark;
 }
 
 .editSelect:focus {
-  border-color: rgba(99, 102, 241, 0.5);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
   box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .editSelect option {
-  background: var(--bg-card, #0f1120);
-  color: var(--text, #e2e8f0);
+  background: var(--bg-elevated);
+  color: var(--text);
 }
 
 .editActions {
@@ -507,7 +496,7 @@
 }
 
 .editCancelBtn {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-muted);
@@ -519,14 +508,14 @@
 }
 
 .editCancelBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bg-surface-hover);
 }
 
 .editSaveBtn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: var(--primary);
+  background: var(--primary-solid);
   border: none;
   border-radius: var(--radius-sm);
   color: #fff;
@@ -539,7 +528,7 @@
 }
 
 .editSaveBtn:hover:not(:disabled) {
-  background: var(--primary-hover);
+  filter: brightness(1.08);
 }
 
 .editCancelBtn:disabled,

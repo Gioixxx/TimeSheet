@@ -40,7 +40,7 @@
 }
 
 .dayToday {
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
   border-left-color: var(--primary);
   background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
@@ -95,7 +95,7 @@
 
 .dayToday .num,
 .dayToday .dow {
-  color: var(--primary-hover);
+  color: var(--primary-text);
 }
 
 .mon {
@@ -178,7 +178,7 @@
 
 .tags {
   font-size: 0.7rem;
-  color: var(--primary-hover);
+  color: var(--primary-text);
   overflow-wrap: anywhere;
 }
 
@@ -193,7 +193,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 99px;
   color: var(--text-muted);
@@ -219,9 +219,9 @@
   min-width: 52px;
   text-align: center;
   background: var(--primary-glow);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   border-radius: 99px;
-  color: var(--primary-hover);
+  color: var(--primary-text);
   font-size: 0.75rem;
   font-weight: 700;
   padding: 2px 10px;
@@ -256,9 +256,9 @@
   min-height: 28px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--primary-hover);
+  color: var(--primary-text);
   background: var(--primary-glow);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   border-radius: 99px;
   padding: 2px 12px;
   white-space: nowrap;
@@ -266,8 +266,8 @@
 }
 
 .addLink:hover {
-  background: rgba(99, 102, 241, 0.18);
-  border-color: rgba(99, 102, 241, 0.5);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 .addLong {
@@ -305,7 +305,7 @@
 .toneOver { color: var(--amber, #f59e0b); }
 .toneMissing { color: var(--amber, #f59e0b); }
 .toneUnder { color: var(--text-muted); }
-.toneToday { color: var(--primary-hover); }
+.toneToday { color: var(--primary-text); }
 
 .srOnly {
   position: absolute;

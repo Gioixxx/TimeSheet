@@ -1,25 +1,38 @@
 :root {
   --bg-base: #080b14;
+  --bg-elevated: #0f1120;
   --bg-surface: rgba(255, 255, 255, 0.04);
   --bg-surface-hover: rgba(255, 255, 255, 0.07);
   --bg-gradient-1: rgba(99, 102, 241, 0.14);
   --bg-gradient-2: rgba(139, 92, 246, 0.1);
 
   --border: rgba(255, 255, 255, 0.08);
+  --border-strong: color-mix(in srgb, var(--text) 16%, transparent);
   --border-focus: rgba(99, 102, 241, 0.6);
 
   --text: #e2e8f0;
   --text-muted: #64748b;
-  --text-placeholder: #475569;
+  --text-placeholder: #7b8aa0;
 
   --primary: #6366f1;
   --primary-hover: #818cf8;
+  --primary-solid: #5f62ee;
+  --primary-text: #818cf8;
   --primary-glow: rgba(99, 102, 241, 0.25);
 
   --danger: #ef4444;
   --danger-hover: #f87171;
 
   --success: #10b981;
+
+  --amber-text: #fbbf24;
+  --success-text: #10b981;
+  --info-text: #60a5fa;
+
+  --note-bg: #1c1a08;
+  --note-bg-hover: #221f08;
+  --note-text: #fef3c7;
+  --note-text-muted: rgba(254, 243, 199, 0.6);
 
   --radius: 12px;
   --radius-sm: 8px;

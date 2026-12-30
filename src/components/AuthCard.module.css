@@ -57,7 +57,7 @@
 }
 
 .input {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
@@ -87,7 +87,7 @@
 
 .submit {
   margin-top: 6px;
-  background: var(--primary);
+  background: var(--primary-solid);
   color: white;
   border: none;
   border-radius: var(--radius-sm);
@@ -99,7 +99,7 @@
 }
 
 .submit:hover:not(:disabled) {
-  background: var(--primary-hover);
+  filter: brightness(1.08);
 }
 
 .submit:disabled {

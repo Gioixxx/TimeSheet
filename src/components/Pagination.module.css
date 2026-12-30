@@ -25,7 +25,7 @@
 }
 
 .button:hover:not(.disabled) {
-  background: var(--primary);
+  background: var(--primary-solid);
   border-color: var(--primary);
   color: #ffffff;
 }

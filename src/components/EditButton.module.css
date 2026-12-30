@@ -1,5 +1,5 @@
 .dialog {
-  background: #0f1120;
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
@@ -80,7 +80,7 @@
 
 .input,
 .textarea {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -137,7 +137,7 @@
 }
 
 .cancelBtn {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-muted);
@@ -149,12 +149,12 @@
 }
 
 .cancelBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bg-surface-hover);
   color: var(--text);
 }
 
 .saveBtn {
-  background: var(--primary);
+  background: var(--primary-solid);
   border: none;
   border-radius: var(--radius-sm);
   color: #fff;
@@ -167,7 +167,7 @@
 }
 
 .saveBtn:hover:not(:disabled) {
-  background: var(--primary-hover);
+  filter: brightness(1.08);
 }
 
 .saveBtn:disabled,

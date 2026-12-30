@@ -14,7 +14,7 @@
 }
 
 .monthInput {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -37,7 +37,7 @@
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  color: var(--primary-hover);
+  color: var(--primary-text);
   font-size: 0.78rem;
   font-weight: 600;
   padding: 5px 10px;
@@ -46,7 +46,7 @@
 }
 
 .downloadLink:hover:not([aria-disabled='true']) {
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
   background: var(--primary-glow);
 }
 

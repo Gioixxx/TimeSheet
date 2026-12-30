@@ -133,7 +133,7 @@
   min-height: 28px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--primary-hover);
+  color: var(--primary-text);
   border: 1px solid var(--border);
   border-radius: 99px;
   padding: 4px 12px;
@@ -142,7 +142,7 @@
 
 .toolLink:hover {
   background: var(--primary-glow);
-  border-color: rgba(99, 102, 241, 0.4);
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
 }
 
 /* Elenco dei giorni */
@@ -169,15 +169,15 @@
   gap: 5px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--primary-hover);
+  color: var(--primary-text);
   background: var(--primary-glow);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   border-radius: 99px;
   padding: 5px 12px;
   transition: background 0.15s, border-color 0.15s;
 }
 
 .addLink:hover {
-  background: rgba(99, 102, 241, 0.18);
-  border-color: rgba(99, 102, 241, 0.5);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
 }

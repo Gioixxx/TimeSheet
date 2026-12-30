@@ -31,6 +31,6 @@
 
 .active {
   color: #fff;
-  background: var(--primary);
+  background: var(--primary-solid);
   font-weight: 600;
 }

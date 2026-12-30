@@ -72,10 +72,10 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--text);
+  color: #fff;
   font-size: 0.78rem;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 99px;
-  background: var(--primary);
+  background: var(--primary-solid);
 }

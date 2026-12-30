@@ -74,10 +74,10 @@
   left: 0;
   right: 0;
   min-width: 320px;
-  background: rgba(10, 12, 22, 0.96);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
   border-radius: var(--radius-sm);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(99, 102, 241, 0.1);
+  box-shadow: var(--shadow-card);
   backdrop-filter: blur(20px);
   z-index: 100;
   max-height: 400px;
@@ -111,7 +111,7 @@
 
 .result:hover,
 .result:focus-visible {
-  background: rgba(99, 102, 241, 0.08);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
   border-left-color: var(--primary);
 }
 
@@ -147,7 +147,7 @@
   gap: 4px;
   font-size: 0.68rem;
   color: var(--text-muted);
-  background: var(--bg);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 2px 6px;
@@ -157,7 +157,7 @@
 .duration {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--primary-text);
   white-space: nowrap;
 }
 
@@ -196,7 +196,7 @@
 
 .tag {
   font-size: 0.68rem;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--primary-glow);
   border-radius: 4px;
   padding: 1px 5px;
