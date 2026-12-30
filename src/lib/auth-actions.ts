@@ -4,21 +4,10 @@ import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { loginSchema, setupSchema } from '@/lib/schemas'
 import { hashPassword, verifyPassword } from '@/lib/password'
+import { safeRedirectPath } from '@/lib/safe-redirect'
 import { createSession, deleteSession } from '@/lib/session'
 
 export type AuthActionState = { error?: string } | undefined
-
-/**
- * Accetta solo path interni assoluti come destinazione post-login.
- * Scarta URL assoluti e `//host` (che il browser tratta come protocol-relative): senza questo
- * controllo il parametro `from` del proxy diventerebbe un open redirect.
- */
-function safeRedirectPath(raw: FormDataEntryValue | null): string {
-  if (typeof raw !== 'string') return '/'
-  if (!raw.startsWith('/') || raw.startsWith('//')) return '/'
-  if (raw.startsWith('/login') || raw.startsWith('/setup')) return '/'
-  return raw
-}
 
 export async function createFirstUser(
   _prev: AuthActionState,
