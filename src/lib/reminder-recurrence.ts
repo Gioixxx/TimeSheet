@@ -94,7 +94,11 @@ const MAX_ADVANCE_STEPS = 10_000
  * quindi parte da `notifiedAt`: un reminder giornaliero mai notificato le farebbe restituire
  * la data di creazione, e la lista mostrerebbe "18 ago" per sempre. Qui si restituisce invece
  * l'ultima occorrenza già dovuta (quella che l'utente deve spuntare oggi) o, se la serie non è
- * ancora iniziata, la prima futura.
+ * ancora iniziata o quella dovuta è già spuntata, la prima futura.
+ *
+ * `notifiedAt` uguale all'occorrenza vuol dire solo "notificata"; successivo vuol dire "fatta"
+ * (vedi `completeOccurrence`). Restituisce null se tutte le occorrenze fino a `recurrenceEnd`
+ * sono fatte.
  */
 export function currentOccurrence(r: ReminderRecurrenceData, now: Date = new Date()): Date | null {
   const rule = parseRecurrenceRule(r.recurrence)
@@ -102,17 +106,35 @@ export function currentOccurrence(r: ReminderRecurrenceData, now: Date = new Dat
   if (!rule) return new Date(r.scheduledAt)
 
   let date = new Date(r.scheduledAt)
-  if (date > now) return date
-
   const anchorDay = date.getDate()
   for (let i = 0; i < MAX_ADVANCE_STEPS; i++) {
+    const isDone = r.notifiedAt !== null && r.notifiedAt > date
     const next = advanceByRecurrence(date, rule, anchorDay)
-    if (next > now) break
-    if (r.recurrenceEnd && next > r.recurrenceEnd) break
+    if (!isDone && next > now) break
+    if (r.recurrenceEnd && next > r.recurrenceEnd) return isDone ? null : date
     date = next
   }
 
   return date
+}
+
+/**
+ * Segna come fatta l'occorrenza mostrata in lista e dice se la serie è finita.
+ *
+ * Si parte da `currentOccurrence`, non da `nextOccurrence`: dopo la notifica quest'ultima è già
+ * l'occorrenza seguente, e spuntarla farebbe saltare l'avviso di domani. Il nuovo `notifiedAt`
+ * è sempre successivo all'occorrenza, così si distingue da una semplice notifica.
+ */
+export function completeOccurrence(
+  r: ReminderRecurrenceData,
+  now: Date = new Date(),
+): { notifiedAt: Date | null; isCompleted: boolean } {
+  const current = currentOccurrence(r, now)
+  if (!parseRecurrenceRule(r.recurrence) || current === null) {
+    return { notifiedAt: r.notifiedAt, isCompleted: true }
+  }
+  const notifiedAt = new Date(Math.max(now.getTime(), current.getTime() + 1))
+  return { notifiedAt, isCompleted: nextOccurrence({ ...r, notifiedAt }) === null }
 }
 
 /**

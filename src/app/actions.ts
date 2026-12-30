@@ -15,7 +15,7 @@ import {
   type OverflowInfo,
 } from '@/lib/day-overflow'
 import type { ActivityType } from '@/lib/activity-types'
-import { nextOccurrence, parseRecurrenceRule } from '@/lib/reminder-recurrence'
+import { completeOccurrence } from '@/lib/reminder-recurrence'
 import { verifySession } from '@/lib/dal'
 import {
   parseNaturalLanguageToTimeEntry,
@@ -355,33 +355,16 @@ export async function deleteReminder(id: string) {
 /**
  * Segna come completata la *singola occorrenza* corrente.
  *
- * Su un reminder ricorrente `isCompleted` chiuderebbe l'intera serie per sempre: al suo posto
- * si avanza `notifiedAt` all'occorrenza appena spuntata, così `nextOccurrence()` restituisce
- * la successiva. La serie viene chiusa solo quando non ci sono più occorrenze (oltre
- * `recurrenceEnd`). Per terminare una serie ancora attiva c'è `completeReminderSeries`.
+ * Su un reminder ricorrente `isCompleted` chiuderebbe l'intera serie per sempre: si avanza
+ * invece `notifiedAt` oltre l'occorrenza spuntata, e la serie si chiude solo quando non ce ne
+ * sono altre (oltre `recurrenceEnd`). Per terminare una serie ancora attiva c'è
+ * `completeReminderSeries`.
  */
 export async function completeReminder(id: string) {
   await verifySession()
 
   const reminder = await prisma.reminder.findUniqueOrThrow({ where: { id } })
-  const rule = parseRecurrenceRule(reminder.recurrence)
-
-  if (!rule) {
-    await prisma.reminder.update({ where: { id }, data: { isCompleted: true } })
-  } else {
-    const current = nextOccurrence(reminder)
-    if (current === null) {
-      // Serie già esaurita: non resta nulla da spuntare
-      await prisma.reminder.update({ where: { id }, data: { isCompleted: true } })
-    } else {
-      const advanced = { ...reminder, notifiedAt: current }
-      const hasMore = nextOccurrence(advanced) !== null
-      await prisma.reminder.update({
-        where: { id },
-        data: hasMore ? { notifiedAt: current } : { notifiedAt: current, isCompleted: true },
-      })
-    }
-  }
+  await prisma.reminder.update({ where: { id }, data: completeOccurrence(reminder) })
 
   revalidatePath('/')
   revalidatePath('/oggi')
