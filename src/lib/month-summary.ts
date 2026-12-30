@@ -92,15 +92,21 @@ export function formatMonthParam({ year, month }: YearMonth): string {
 }
 
 /**
- * Legge il parametro `?month=YYYY-MM`. Qualsiasi valore non valido (assente, formato errato,
- * mese 13, anno fuori da 1970-2100) ricade sul mese di `todayIso` (`YYYY-MM-DD`).
+ * Legge un `YYYY-MM` facoltativo: null se il valore non è valido (assente, formato errato,
+ * mese 13, anno fuori da 1970-2100).
  */
-export function parseMonthParam(raw: string | undefined, todayIso: string): YearMonth {
+export function parseOptionalMonth(raw: string | undefined): YearMonth | null {
   const match = raw === undefined ? null : MONTH_PARAM_RE.exec(raw)
-  if (match) {
-    const year = Number(match[1])
-    if (year >= MIN_YEAR && year <= MAX_YEAR) return { year, month: Number(match[2]) }
-  }
+  if (!match) return null
+  const year = Number(match[1])
+  if (year < MIN_YEAR || year > MAX_YEAR) return null
+  return { year, month: Number(match[2]) }
+}
+
+/** Come `parseOptionalMonth`, ma un valore non valido ricade sul mese di `todayIso` (`YYYY-MM-DD`). */
+export function parseMonthParam(raw: string | undefined, todayIso: string): YearMonth {
+  const parsed = parseOptionalMonth(raw)
+  if (parsed) return parsed
   return { year: Number(todayIso.slice(0, 4)), month: Number(todayIso.slice(5, 7)) }
 }
 

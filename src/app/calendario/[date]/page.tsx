@@ -5,6 +5,7 @@ import { ChevronLeft, Plus, Sun, User, Briefcase, Wrench, HeadphonesIcon, Clock,
 import Navbar from '@/components/Navbar'
 import EditButton from '@/components/EditButton'
 import DeleteButton from '@/components/DeleteButton'
+import { isDateKey } from '@/lib/dates'
 import { isAuthEnabled } from '@/lib/session'
 import styles from './page.module.css'
 
@@ -48,11 +49,9 @@ export default async function CalendarioGiornoPage({
   const highlightId = typeof highlight === 'string' ? highlight : undefined
   const fromRiepilogo = from === 'riepilogo'
 
-  // Validate YYYY-MM-DD format
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) notFound()
+  if (!isDateKey(date)) notFound()
 
   const [year, month, day] = date.split('-').map(Number)
-  if (!year || !month || !day || month < 1 || month > 12 || day < 1 || day > 31) notFound()
 
   const startOfDay = new Date(Date.UTC(year, month - 1, day))
   const endOfDay = new Date(Date.UTC(year, month - 1, day + 1))

@@ -61,11 +61,13 @@ export default function TimeEntryList({
   currentPage,
   totalPages,
   totalCount,
+  isFiltered,
 }: {
   entries: Entry[]
   currentPage: number
   totalPages: number
   totalCount: number
+  isFiltered: boolean
 }) {
   return (
     <div>
@@ -81,7 +83,11 @@ export default function TimeEntryList({
       </div>
 
       {entries.length === 0 ? (
-        <p className={styles.empty}>Nessun inserimento ancora. Aggiungi la prima voce!</p>
+        <p className={styles.empty}>
+          {isFiltered
+            ? 'Nessuna voce con questi filtri.'
+            : 'Nessun inserimento ancora. Aggiungi la prima voce!'}
+        </p>
       ) : (
         <ul className={styles.list}>
           <AnimatePresence mode="popLayout">

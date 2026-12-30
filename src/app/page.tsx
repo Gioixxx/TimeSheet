@@ -9,6 +9,7 @@ import Navbar from '@/components/Navbar'
 import { isAuthEnabled } from '@/lib/session'
 import { activityTypeSchema } from '@/lib/schemas'
 import { isoWeekRangeUtc } from '@/lib/dates'
+import { monthRangeUtc, parseOptionalMonth } from '@/lib/month-summary'
 import styles from './page.module.css'
 
 const ITEMS_PER_PAGE = 5
@@ -42,15 +43,13 @@ type Filters = {
   client?: string
 }
 
-async function getData(page: number, filters: Filters) {
+async function getData(requestedPage: number, filters: Filters) {
   const where: NonNullable<Parameters<typeof prisma.timeEntry.findMany>[0]>['where'] = {}
 
-  if (filters.month) {
-    const [y, m] = filters.month.split('-').map(Number)
-    where.date = {
-      gte: new Date(Date.UTC(y, m - 1, 1)),
-      lt: new Date(Date.UTC(y, m, 1)),
-    }
+  const month = parseOptionalMonth(filters.month)
+  if (month) {
+    const { start, end } = monthRangeUtc(month.year, month.month)
+    where.date = { gte: start, lt: end }
   }
   // Derivato dallo schema: non può divergere dalle opzioni della FilterBar né dall'export
   const parsedType = activityTypeSchema.safeParse(filters.type)
@@ -61,7 +60,13 @@ async function getData(page: number, filters: Filters) {
     where.client = { name: filters.client }
   }
 
-  const [entries, total, clients, projects, tags] = await Promise.all([
+  // Il conteggio viene prima: una pagina oltre l'ultima (link vecchio, voci eliminate) ricade
+  // sull'ultima invece di mostrare un elenco vuoto.
+  const total = await prisma.timeEntry.count({ where })
+  const totalPages = Math.ceil(total / ITEMS_PER_PAGE)
+  const page = Math.min(requestedPage, Math.max(1, totalPages))
+
+  const [entries, clients, projects, tags] = await Promise.all([
     prisma.timeEntry.findMany({
       take: ITEMS_PER_PAGE,
       skip: (page - 1) * ITEMS_PER_PAGE,
@@ -69,7 +74,6 @@ async function getData(page: number, filters: Filters) {
       include: { client: true, project: true, tags: true },
       orderBy: { date: 'desc' },
     }),
-    prisma.timeEntry.count({ where }),
     prisma.client.findMany({
       take: SUGGESTIONS_LIMIT,
       orderBy: { entries: { _count: 'desc' } },
@@ -83,7 +87,7 @@ async function getData(page: number, filters: Filters) {
       orderBy: { entries: { _count: 'desc' } },
     }),
   ])
-  return { entries, total, clients, projects, tags }
+  return { entries, total, totalPages, page, clients, projects, tags }
 }
 
 export default async function Home({
@@ -92,7 +96,7 @@ export default async function Home({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   const params = await searchParams
-  const page = Number(params?.page) || 1
+  const requestedPage = Math.max(1, Math.trunc(Number(params.page)) || 1)
   const filters: Filters = {
     month: typeof params.month === 'string' ? params.month : undefined,
     type: typeof params.type === 'string' ? params.type : undefined,
@@ -100,16 +104,16 @@ export default async function Home({
   }
 
   const [data, stats] = await Promise.all([
-    getData(page, filters),
+    getData(requestedPage, filters),
     getStats(),
   ])
 
-  const { entries, total, clients, projects, tags } = data
+  const { entries, total, totalPages, page, clients, projects, tags } = data
   const { totalMin, weekMin, totalCount, clientCount } = stats
 
   const totalHours = (totalMin / 60).toFixed(1)
   const weekHours = (weekMin / 60).toFixed(1)
-  const totalPages = Math.ceil(total / ITEMS_PER_PAGE)
+  const isFiltered = Boolean(filters.month || filters.type || filters.client)
 
   return (
     <div className={styles.page}>
@@ -155,6 +159,7 @@ export default async function Home({
             currentPage={page}
             totalPages={totalPages}
             totalCount={total}
+            isFiltered={isFiltered}
           />
         </div>
       </div>

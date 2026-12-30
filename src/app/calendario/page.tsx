@@ -7,13 +7,9 @@ import CalendarViewSwitch from '@/components/CalendarViewSwitch'
 import { getOccurrencesInRange } from '@/lib/reminder-recurrence'
 import { italianHolidays } from '@/lib/holidays'
 import { isAuthEnabled } from '@/lib/session'
+import { todayLocalIso } from '@/lib/dates'
+import { formatMonthParam, monthRangeUtc, parseMonthParam } from '@/lib/month-summary'
 import styles from './page.module.css'
-
-function getMonthBounds(year: number, month: number) {
-  const start = new Date(Date.UTC(year, month - 1, 1))
-  const end = new Date(Date.UTC(year, month, 1))
-  return { start, end }
-}
 
 function buildCalendarWeeks(
   year: number,
@@ -91,12 +87,13 @@ export default async function CalendarioPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   const params = await searchParams
-  const now = new Date()
-  const rawMonth = typeof params.month === 'string' ? params.month : null
-  const year = rawMonth ? parseInt(rawMonth.split('-')[0]) : now.getUTCFullYear()
-  const month = rawMonth ? parseInt(rawMonth.split('-')[1]) : now.getUTCMonth() + 1
+  const todayKey = todayLocalIso()
+  const { year, month } = parseMonthParam(
+    typeof params.month === 'string' ? params.month : undefined,
+    todayKey,
+  )
 
-  const { start, end } = getMonthBounds(year, month)
+  const { start, end } = monthRangeUtc(year, month)
 
   const [entries, reminders] = await Promise.all([
     prisma.timeEntry.findMany({
@@ -110,12 +107,14 @@ export default async function CalendarioPage({
   ])
 
   // Mappa giorno → reminder occorrenti in quel giorno
+  // Un reminder è un istante, non una data come le voci: mese e giorno si leggono nel fuso locale.
   const reminderDayMap = new Map<string, string[]>()
-  const pad = (n: number) => String(n).padStart(2, '0')
+  const localStart = new Date(year, month - 1, 1)
+  const localEnd = new Date(year, month, 1)
   for (const r of reminders) {
-    const occs = getOccurrencesInRange(r, start, end)
+    const occs = getOccurrencesInRange(r, localStart, localEnd)
     for (const occ of occs) {
-      const key = `${occ.getUTCFullYear()}-${pad(occ.getUTCMonth() + 1)}-${pad(occ.getUTCDate())}`
+      const key = todayLocalIso(occ)
       const list = reminderDayMap.get(key) ?? []
       list.push(r.title)
       reminderDayMap.set(key, list)
@@ -167,7 +166,6 @@ export default async function CalendarioPage({
   const expectedMinutes = Math.max(0, workingDays * 8 * 60 - ferieMinutes)
   const effectiveWorkingDays = workingDays - ferieDays
   const formatDays = (d: number) => (Number.isInteger(d) ? `${d}` : d.toFixed(1))
-  const todayKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`
 
   // Prev / next month links
   const prevDate = new Date(Date.UTC(year, month - 2, 1))
@@ -175,8 +173,7 @@ export default async function CalendarioPage({
   const prevParam = `${prevDate.getUTCFullYear()}-${String(prevDate.getUTCMonth() + 1).padStart(2, '0')}`
   const nextParam = `${nextDate.getUTCFullYear()}-${String(nextDate.getUTCMonth() + 1).padStart(2, '0')}`
 
-  const currentMonthParam = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`
-  const isCurrentMonth = `${year}-${String(month).padStart(2, '0')}` === currentMonthParam
+  const isCurrentMonth = formatMonthParam({ year, month }) === todayKey.slice(0, 7)
 
   const monthNav = (
     <div className={styles.monthNav}>

@@ -17,6 +17,13 @@ export function todayLocalIso(now: Date = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
+/** Vero se `value` è `YYYY-MM-DD` e il giorno esiste davvero (non il 31 febbraio). */
+export function isDateKey(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
+}
+
 /**
  * Finestra `[start, end)` del giorno locale corrente, ancorata a mezzanotte UTC —
  * allineata al modo in cui le voci sono salvate.

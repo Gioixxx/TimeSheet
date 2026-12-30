@@ -8,7 +8,7 @@ import EditButton from '@/components/EditButton'
 import DeleteButton from '@/components/DeleteButton'
 import Navbar from '@/components/Navbar'
 import { isAuthEnabled } from '@/lib/session'
-import { isoWeekRangeUtc, localDayRangeUtc } from '@/lib/dates'
+import { isDateKey, isoWeekRangeUtc, localDayRangeUtc } from '@/lib/dates'
 import styles from './page.module.css'
 
 type ActivityType = 'SUPPORTO' | 'MANUTENZIONE' | 'PERMESSO' | 'FERIE' | 'STRAORDINARIO'
@@ -41,7 +41,7 @@ export default async function OggiPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   const params = await searchParams
-  const rawDate = typeof params.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(params.date)
+  const rawDate = typeof params.date === 'string' && isDateKey(params.date)
     ? params.date
     : null
   // Giorno letto nel fuso locale ma ancorato a mezzanotte UTC, come lo storage delle voci
