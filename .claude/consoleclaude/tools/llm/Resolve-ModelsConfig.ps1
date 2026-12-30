@@ -48,7 +48,7 @@ function Get-ModelsConfig {
     # chiavi assenti -> $null. Le chiavi si aggiungono, non si rinominano: i
     # consumatori leggono per nome, quindi estendere e' a impatto zero.
     #   ClaudeModel, OllamaModel, OllamaUrl, OllamaKeepAlive,
-    #   Provider, LmStudioModel, LmStudioUrl, LmStudioContextLength, LmStudioTtlSeconds
+    #   Provider, LmStudioModel, LmStudioUrl, LmStudioContextLength, LmStudioTtlSeconds, LmStudioReasoningEffort
     param(
         [string]$ProjectDir = ''
     )
@@ -69,6 +69,7 @@ function Get-ModelsConfig {
         LmStudioUrl           = $null
         LmStudioContextLength = $null
         LmStudioTtlSeconds    = $null
+        LmStudioReasoningEffort = $null
     }
     foreach ($candidate in $candidates) {
         $path = $candidate[0]
@@ -96,6 +97,7 @@ function Get-ModelsConfig {
         if (-not $result.LmStudioUrl     -and $lmStudioUrl)               { $result.LmStudioUrl     = [string]$lmStudioUrl }
         if (-not $result.LmStudioContextLength -and $cfg.lmstudio.contextLength) { $result.LmStudioContextLength = [int]$cfg.lmstudio.contextLength }
         if ($null -eq $result.LmStudioTtlSeconds -and $null -ne $cfg.lmstudio.ttlSeconds) { $result.LmStudioTtlSeconds = [int]$cfg.lmstudio.ttlSeconds }
+        if (-not $result.LmStudioReasoningEffort -and $cfg.lmstudio.reasoningEffort) { $result.LmStudioReasoningEffort = [string]$cfg.lmstudio.reasoningEffort }
     }
     return $result
 }

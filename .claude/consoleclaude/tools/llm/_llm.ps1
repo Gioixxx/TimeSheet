@@ -3,10 +3,14 @@
 # Gemello del client Python dell'app (llm_client.py): stessa semantica di risoluzione, stessa
 # traduzione del trasporto, stessi default. Se ne cambi uno, cambia l'altro.
 #
-#   provider := LLM_PROVIDER > models.json .llm.provider > "ollama"
+#   provider := LLM_PROVIDER > models.json .llm.provider > "lmstudio"
 #   ollama   -> POST /api/generate        {prompt, options, format, keep_alive} -> .response
-#   lmstudio -> POST /v1/chat/completions {messages, max_tokens, response_format}
+#   lmstudio -> POST /v1/chat/completions {messages, max_tokens, response_format, reasoning_effort}
 #                                         -> .choices[0].message.content
+#
+# reasoning_effort vale 'none' salvo diversa scelta (LMSTUDIO_REASONING_EFFORT o models.json
+# .lmstudio.reasoningEffort; 'default' = campo omesso): i cap dei tool sono corti e un modello che
+# ragiona prima di scrivere li consuma tutti.
 #
 # num_ctx e keep_alive non esistono per-request su /v1: sono load-time
 # (lms load --context-length --ttl) e vengono omessi dal payload.
@@ -31,8 +35,8 @@ if (Test-Path $cand -PathType Leaf) {
 }
 
 $script:LlmDefaults = @{
-    ollama   = @{ Url = 'http://localhost:11434'; Model = 'qwen3-coder:30b' }
-    lmstudio = @{ Url = 'http://localhost:1234';  Model = 'qwen/qwen3-coder-30b' }
+    ollama   = @{ Url = 'http://localhost:11434'; Model = 'qwen4:35b-a3b' }
+    lmstudio = @{ Url = 'http://localhost:1234';  Model = 'qwen4-35b-a3b' }
 }
 
 function Get-LlmGeneratePath([string]$Provider) {
@@ -43,6 +47,24 @@ function Get-LlmGeneratePath([string]$Provider) {
 function Get-LlmHealthPath([string]$Provider) {
     if ($Provider -eq 'lmstudio') { return '/v1/models' }
     return '/api/tags'
+}
+
+function Get-LlmReasoningEffort {
+    # Sforzo di ragionamento per LM Studio: LMSTUDIO_REASONING_EFFORT > models.json
+    # .lmstudio.reasoningEffort > 'none'. 'default' = $null (campo omesso). Un valore
+    # ignoto ricade su 'none' (fail-open), come in resolve_reasoning_effort di llm_client.py.
+    param($Cfg = $null)
+
+    $raw = if ($env:LMSTUDIO_REASONING_EFFORT) { $env:LMSTUDIO_REASONING_EFFORT }
+           elseif ($Cfg -and $Cfg.LmStudioReasoningEffort) { $Cfg.LmStudioReasoningEffort }
+           else { 'none' }
+    $raw = ([string]$raw).Trim().ToLowerInvariant()
+    if ($raw -eq 'default') { return $null }
+    if (@('none', 'minimal', 'low', 'medium', 'high') -notcontains $raw) {
+        Write-Verbose "[_llm] reasoning effort sconosciuto '$raw', uso none"
+        return 'none'
+    }
+    return $raw
 }
 
 function Get-LlmConfig {
@@ -69,13 +91,13 @@ function Get-LlmConfig {
     if ($Provider -eq '') {
         $Provider = if ($env:LLM_PROVIDER) { $env:LLM_PROVIDER }
                     elseif ($cfg -and $cfg.Provider) { $cfg.Provider }
-                    else { 'ollama' }
+                    else { 'lmstudio' }
     }
     $Provider = $Provider.Trim().ToLowerInvariant()
     if ($script:LlmDefaults.Keys -notcontains $Provider) {
         # Fail-open: un valore ignoto non blocca.
-        Write-Verbose "[_llm] provider sconosciuto '$Provider', uso ollama"
-        $Provider = 'ollama'
+        Write-Verbose "[_llm] provider sconosciuto '$Provider', uso lmstudio"
+        $Provider = 'lmstudio'
     }
     $defaults = $script:LlmDefaults[$Provider]
 
@@ -126,6 +148,7 @@ function Get-LlmConfig {
         Label         = $(if ($Provider -eq 'lmstudio') { 'LM Studio' } else { 'Ollama' })
         ContextLength = $(if ($cfg) { $cfg.LmStudioContextLength } else { $null })
         TtlSeconds    = $(if ($cfg) { $cfg.LmStudioTtlSeconds } else { $null })
+        ReasoningEffort = (Get-LlmReasoningEffort $cfg)
     }
 }
 
@@ -154,7 +177,8 @@ function Build-LlmPayload {
         [double]$Temperature = -1,
         [int]$NumCtx = 0,
         [string]$KeepAlive = '',
-        $Format = $null
+        $Format = $null,
+        [string]$ReasoningEffort = ''
     )
 
     if ($Provider -eq 'lmstudio') {
@@ -166,6 +190,7 @@ function Build-LlmPayload {
         if ($MaxTokens -gt 0)   { $payload['max_tokens'] = $MaxTokens }
         if ($Temperature -ge 0) { $payload['temperature'] = $Temperature }
         if ($null -ne $Format)  { $payload['response_format'] = (ConvertTo-LlmResponseFormat $Format) }
+        if ($ReasoningEffort)   { $payload['reasoning_effort'] = $ReasoningEffort }
         # num_ctx e keep_alive: nessun equivalente per-request, omessi.
         return $payload
     }
@@ -190,7 +215,7 @@ function Get-LlmResponseText {
     # Estrae il testo generato dalla risposta deserializzata. Stringa vuota se
     # la forma non e' quella attesa: i chiamanti trattano gia' "" come
     # risposta inutilizzabile.
-    param([Parameter(Mandatory = $true)][AllowNull()]$Response, [string]$Provider = 'ollama')
+    param([Parameter(Mandatory = $true)][AllowNull()]$Response, [string]$Provider = 'lmstudio')
 
     if ($null -eq $Response) { return '' }
     $text = $null
@@ -211,7 +236,7 @@ function Get-LlmResponseText {
 
 function Get-LlmModelIds {
     # Id dei modelli disponibili: .models[].name (ollama) o .data[].id (/v1).
-    param([Parameter(Mandatory = $true)][AllowNull()]$Response, [string]$Provider = 'ollama')
+    param([Parameter(Mandatory = $true)][AllowNull()]$Response, [string]$Provider = 'lmstudio')
 
     if ($null -eq $Response) { return @() }
     try {
@@ -250,7 +275,8 @@ function Invoke-LlmGenerate {
         $keepAlive = if ($Config.KeepAlive) { [string]$Config.KeepAlive } else { '' }
         $payload = Build-LlmPayload -Provider $Config.Provider -Prompt $Prompt `
             -Model $Config.Model -MaxTokens $MaxTokens -Temperature $Temperature `
-            -NumCtx $NumCtx -KeepAlive $keepAlive -Format $Format
+            -NumCtx $NumCtx -KeepAlive $keepAlive -Format $Format `
+            -ReasoningEffort $(if ($Config.ReasoningEffort) { [string]$Config.ReasoningEffort } else { '' })
         # Depth 10: response_format annida lo schema di tre livelli, e il default
         # di ConvertTo-Json (2) lo troncherebbe in "System.Object[]".
         $json = $payload | ConvertTo-Json -Compress -Depth 10

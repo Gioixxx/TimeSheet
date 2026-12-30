@@ -1,27 +1,27 @@
 # Workflow: Token Economics — Reference
 
-> **Revisione doc:** 2026-10
+> **Revisione doc:** 2026-12
 
 > Contiene i numeri del prompt caching, la checklist dei silent-invalidator, i prezzi dei modelli, il routing e i punti dove agisce l'economia dei token in un progetto. Non contiene esempi di codice.
 
-Dettagli, numeri ufficiali ed esempi per `.claude/consoleclaude/workflows/token-economics.md`. Fonte: Anthropic prompt-caching / pricing docs, riletti il 2026-10-04 dalla skill `claude-api` (cache 2026-09-25): prima di citare una cifra in un progetto, rileggila da lì o dalla doc.
+Dettagli, numeri ufficiali ed esempi per `.claude/consoleclaude/workflows/token-economics.md`. Fonte: Anthropic prompt-caching / pricing docs, riletti il 2026-12-22 dalla doc: prima di citare una cifra in un progetto, rileggila da lì o dalla doc.
 
 ## 1. Prompt caching — i numeri
 
 | Voce | Costo (× prezzo input base) |
 |------|------------------------------|
-| Cache **read** | ~0.1× (≈90% sconto); **0.05×** su Opus 5.5, **0.025×** su Fable 5.1 / Mythos 5.1 |
+| Cache **read** | ~0.1× (≈90% sconto); **0.05×** su Opus e Sonnet 5.5 e 5.6, **0.025×** su Fable e Mythos 5.1 e 5.2 |
 | Cache **write** TTL 5 min | 1.25× |
 | Cache **write** TTL 1h | 2× |
 | Token non cachati (`input_tokens`) | 1× |
 
-**Break-even** (al 0.1×): TTL 5 min si ripaga a **2 richieste** (1.25× write + 0.1× read = 1.35× vs 2× non cachato); TTL 1h serve **≥3 richieste** (2× + 0.2× = 2.2× vs 3×); con letture più economiche il punto scende. Il TTL 1h conviene solo per buchi di 5–60 minuti tra richieste che condividono il prefisso; un read rinnova il timer a costo zero, quindi richieste a meno di 5 minuti tengono caldo il TTL di default. **Fable 5.1:** per i buchi 5–60 min costa meno un keep-alive (stessa richiesta con `max_tokens: 0` poco prima della scadenza) del TTL 1h. Subagent e agenti dei workflow di Claude Code usano un bucket a parte: TTL 5 min di default, `subagentPromptCacheTtl: "1h"` per estenderlo.
+**Break-even** (al 0.1×): TTL 5 min si ripaga a **2 richieste** (1.25× write + 0.1× read = 1.35× vs 2× non cachato); TTL 1h serve **≥3 richieste** (2× + 0.2× = 2.2× vs 3×); con letture più economiche il punto scende. Il TTL 1h conviene solo per buchi di 5–60 minuti tra richieste che condividono il prefisso; un read rinnova il timer a costo zero, quindi richieste a meno di 5 minuti tengono caldo il TTL di default. **Fable 5.x:** per i buchi 5–60 min costa meno un keep-alive (stessa richiesta con `max_tokens: 0` poco prima della scadenza) del TTL 1h. Subagent e agenti dei workflow di Claude Code usano un bucket a parte: TTL 5 min di default, `subagentPromptCacheTtl: "1h"` per estenderlo.
 
 **Prefisso minimo cachabile** (sotto la soglia il caching fallisce in silenzio, `cache_creation_input_tokens: 0`). **Non è monotono tra generazioni:**
 
 | Modello | Minimo |
 |---------|-------:|
-| Opus 5.5, Opus 5, Fable 5, Fable 5.1, Sonnet 5.5 (rileggi la doc prima di fidarti) | 512 token |
+| Fable 5, 5.1 e 5.2, Opus 5, 5.5 e 5.6, Sonnet 5.5 e 5.6, Haiku 5.5 (rileggi la doc prima di fidarti) | 512 token |
 | Opus 4.8, Sonnet 5, Sonnet 4.6, Sonnet 4.5 | 1024 token |
 | Opus 4.7 | 2048 token |
 | Opus 4.6, Opus 4.5, Haiku 4.5 | 4096 token |
@@ -49,15 +49,15 @@ Fix: sposta la parte dinamica dopo l'ultimo breakpoint, rendila deterministica, 
 
 | Modello | Input | Output | Cache read | Note |
 |---------|------:|-------:|-----------:|------|
-| Fable 5.1 | $10 | $50 | $0.25 | massima capacità; ZDR non disponibile salvo autorizzazione |
-| Opus 5.5 | $4 | $20 | $0.20 | **default agentico** (`claude-opus-5-5`); effort di default `medium` |
+| Fable 5.2 | $8 | $40 | $0.20 | massima capacità |
+| Opus 5.6 | $4 | $20 | $0.20 | **default agentico** (`claude-opus-5-6`); effort di default `medium`; conservazione dei dati a 30 giorni salvo idoneità ZDR |
 | Opus 5 | $5 | $25 | — | generazione precedente, ancora servito |
-| Sonnet 5.5 | $2 | $10 | $0.20 | bilanciato (`claude-sonnet-5-5`) |
-| Haiku 4.5 | $1 | $5 | — | per i task meccanici delegati a un subagent quando il sidecar non c'è; contesto 200K |
+| Sonnet 5.6 | $2 | $10 | $0.10 | bilanciato (`claude-sonnet-5-6`); effort di default `medium` |
+| Haiku 5.5 | $0.10 | $0.50 | $0.01 | per i task meccanici delegati a un subagent quando il sidecar non c'è; contesto 1M; oltre 100k token di prompt $0.50 / $2.50 |
 
-Batch API: −50% su input e output. Fast mode (Opus 5.5, solo Claude API): $8/$40, cioè 2× lo standard.
+Batch API: −50% su input e output. Fast mode (Opus 5.5 e 5.6, disponibilità diversa per piattaforma): $8/$40, cioè 2× lo standard.
 
-**Routing:** i task meccanici (sintesi/classificazione/brief) vanno al **sidecar** (modello locale, gratis); sessioni e subagent restano sul modello di sessione. Il provider locale e il modello si scelgono in `models.json` (Ollama → `qwen3-coder:30b`, LM Studio → `qwen/qwen3-coder-30b`; override per progetto in `.claude/models.json`): vedi `.claude/consoleclaude/workflows/llm-provider.md`. Cambiare modello a metà sessione invalida la cache (cache model-scoped) → spawn di **subagent** (contesto separato), non switch in linea.
+**Routing:** i task meccanici (sintesi/classificazione/brief) vanno al **sidecar** (modello locale, gratis); sessioni e subagent restano sul modello di sessione. Il provider locale e il modello si scelgono in `models.json` (Ollama → `qwen4:35b-a3b`, LM Studio → `qwen4-35b-a3b`; override per progetto in `.claude/models.json`): vedi `.claude/consoleclaude/workflows/llm-provider.md`. Cambiare modello a metà sessione invalida la cache (cache model-scoped) → spawn di **subagent** (contesto separato), non switch in linea.
 
 ## 4. Batch API
 
@@ -96,4 +96,4 @@ Metodo: `node tools/measure-region.js` (Haiku, `claude -p "rispondi ok"`, somma 
 | Sidecar | testo | `sidecar.policy` in `/token-cost` (`ok` / `violated` / `no-data`) |
 | Coda locale | — | pulsante **Elabora in locale**, $0, niente Claude |
 
-Hit-rate cache, $/sessione reale e chiamate sidecar: `/token-cost` sul progetto (non un unico numero di prodotto). Comando di misura: `node tools/measure-region.js`.
+Hit-rate cache, $/sessione reale e chiamate sidecar: `/token-cost` sul progetto (non un unico numero di prodotto). Le aggiunte `ai`, `style` e `blender` stanno nel livello 2 (`extra`); Next.js e React Native tengono `style-system` nel livello 1 dello stack. Comando di misura: `node tools/measure-region.js` (Haiku, due giri; la base di `claude` è solo informativa; stesso metodo: `claude -p "rispondi ok" --output-format json`, somma di `input_tokens`, `cache_creation_input_tokens` e `cache_read_input_tokens`).

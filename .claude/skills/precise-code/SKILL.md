@@ -12,6 +12,8 @@ Protocollo di scrittura indipendente dallo stack. Non sostituisce i moduli `.cla
 2. Se il progetto ha `.claude/consoleclaude/manifest.json`, leggi `stacks` (se c'è, gli stack sono più di uno) o `stack` e carica la skill `write-<stack>` dello stack del codice che tocchi, se esiste.
 3. Per modifiche non banali, scrivi un piano breve (passi, file toccati, rischio) **prima** del codice.
 
+Un file grande, in un progetto con `tools/outline.js`: prima di leggerlo a pezzi lancia l'azione `outline` (o `node tools/outline.js <file>`; `--fn <nome>` per una funzione sola).
+
 ## Mentre scrivi
 
 - Codice completo e compilabile: niente `TODO`, placeholder, blocchi commentati, `...`, `pass`/`NotImplemented` lasciati come lavoro futuro.

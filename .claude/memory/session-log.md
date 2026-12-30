@@ -11,13 +11,25 @@ le entry sotto sono sovrascritte per `sessionId` (rolling, ultime ~10). Vedi [[s
 
 <!-- session:91ff5364-b4e4-4feb-bf91-faf316606e3d -->
 ### Sessione — 2026-11-11
-- **Branch:** feat/riepilogo-mensile · **Quando:** 2026-11-11→2026-11-11
+- **Branch:** docs/debrief-sessione-2026-11-11 · **Quando:** 2026-11-11→2026-11-11
+- **Ultima richiesta:** continua
+- **Ultimo messaggio dell'assistente (coda):**
+  > ### Altro
+  > - **`T-0003.md`**: stato a `fatto`, con la nota del rilascio.
+  > - **`MEMORY.md`**: una frase nel contesto rapido sulla 1.5.0.
+  > - **Merita `/remember`**: il comando di deploy usato oggi, da tenere tra i segnalibri: in `/DATA/AppData/timesheet`, `docker compose pull timesheet && docker compose up -d --no-deps timesheet`. Non serve `sudo` e Caddy non viene toccato.
+  > Se confermi, scrivo tutto sul ramo `docs/debrief-sessione-2026-11-11` in un solo commit. Il merge in `main` lo lascio a te: farebbe ripartire una build da 15 minuti per sola documentazione.
+- **Comandi:** git; cd; npx; echo; ssh; cat; sleep; gh; until
+
+<!-- session:839bed89-9992-4bb4-8413-015aa9cbcf3c -->
+### Sessione — 2026-11-11
+- **Branch:** docs/debrief-sessione-2026-11-11 · **Quando:** 2026-11-11→2026-11-11
 - **Ultima richiesta:** ok sistemato rilascia sul pi la nuova versione, fai prima i bck del cado db ecc
 - **Ultimo messaggio dell'assistente (coda):**
-  > ✅ `main` è allineato: il push è andato in fast-forward (`2606bf9..afa201c`) e, dopo un nuovo fetch, `main` locale e `origin/main` non hanno più differenze (0 commit avanti, 0 indietro).
-  > Il push su `main` dovrebbe aver fatto partire la build dell'immagine su GHCR; non ne ho controllato l'esito. Sul Pi l'immagine nuova non arriva da sola, ma questi 5 commit riguardano solo configurazione, documentazione e test, quindi non c'è nulla da rilasciare.
-  > Ora la PR di `feat/riepilogo-mensile` mostrerà solo i suoi 5 commit del riepilogo mensile.
-- **Comandi:** git; cd; npx; echo
+  > **Non verificato**
+  > - Archivista: «il contenuto finale dei file non è stato riletto dopo la modifica (gli Edit hanno confermato l'esito); tsc e build non rieseguiti; origin non controllato, quindi i rami remoti restano da verificare a mano.»
+  > - Dot Git: «non ho eseguito gli hook di pre-commit a parte quello che è già girato nel commit (il timeout non ha mostrato output).»
+  > 💡 L'Archivista ritiene che solo il segnalibro del backup meritasse `/remember`, ed è già scritto in `MEMORY.md`.
 
 <!-- session:81fd4d99-352a-4ece-869a-2c48941bf790 -->
 ### Aggiorna sprint.md e rimuovi il file .bak — 2026-07-16

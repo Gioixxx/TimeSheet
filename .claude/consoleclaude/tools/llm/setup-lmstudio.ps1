@@ -23,16 +23,17 @@
     Non tocca MAI il models.json della cartella dati di ConsoleClaude.
 
 .PARAMETER Model
-    Id del modello come lo espone LM Studio (es. qwen/qwen3-coder-30b).
-    Default: LMSTUDIO_MODEL > models.json .lmstudio.model > qwen/qwen3-coder-30b.
-    Nota: NON coincide con il nome Ollama (qwen3-coder:30b).
+    Id del modello come lo espone LM Studio (es. qwen4-35b-a3b).
+    Default: LMSTUDIO_MODEL > models.json .lmstudio.model > qwen4-35b-a3b.
+    Nota: NON coincide con il nome Ollama (qwen4:35b-a3b).
 
 .PARAMETER Url
     Endpoint base del server, senza /v1. Default: LMSTUDIO_URL > models.json > localhost:1234.
 
 .PARAMETER ContextLength
     Context length con cui caricare il modello. Default: models.json
-    .lmstudio.contextLength > 16384. Sotto 8192 lo script avvisa.
+    .lmstudio.contextLength > 32768 (quanto serve a Claude Code, il cui preambolo pesa circa
+    16000 token; il sidecar ne userebbe anche 16384). Sotto 8192 lo script avvisa.
 
 .PARAMETER TtlSeconds
     Secondi di residenza del modello dopo l'ultima chiamata (equivalente di
@@ -90,7 +91,7 @@ $cfg = Get-LlmConfig -ProjectDir $ProjectDir `
 $Model = $cfg.Model
 $Url   = $cfg.Url
 if ($ContextLength -le 0) {
-    $ContextLength = if ($cfg.ContextLength) { [int]$cfg.ContextLength } else { 16384 }
+    $ContextLength = if ($cfg.ContextLength) { [int]$cfg.ContextLength } else { 32768 }
 }
 if ($TtlSeconds -le 0) {
     $TtlSeconds = if ($null -ne $cfg.TtlSeconds) { [int]$cfg.TtlSeconds } else { 3600 }
@@ -201,9 +202,10 @@ if ($SkipLoad) {
 } elseif (-not $lms) {
     Write-Host "[!] CLI 'lms' non trovata: impossibile eseguire 'lms load'. Carica il modello dall'app con context length $ContextLength." -ForegroundColor Yellow
 } else {
-    Write-Info "Carico il modello: lms load $Model --context-length $ContextLength --ttl $TtlSeconds"
+    $loadArgs = Get-LmStudioLoadArgs -Model $Model -ContextLength $ContextLength -TtlSeconds $TtlSeconds
+    Write-Info "Carico il modello: lms load $($loadArgs -join ' ')"
     # Stesso motivo di sopra: nessun `2>&1`, si guarda l'exit code.
-    $loadOutput = & $lms load $Model --context-length $ContextLength --ttl $TtlSeconds
+    $loadOutput = & $lms load @loadArgs
     # Le righe di progresso sono una spinner ANSI ridisegnata centinaia di volte:
     # utili a schermo, illeggibili in un log. Si tiene solo l'esito.
     if ($loadOutput) {

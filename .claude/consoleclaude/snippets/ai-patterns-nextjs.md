@@ -15,8 +15,8 @@ npm install ai @ai-sdk/anthropic @ai-sdk/react zod  # o @ai-sdk/openai
 ```typescript
 // lib/ai.ts
 export const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
-export const DEFAULT_MODEL = 'claude-sonnet-5-5'
-export const FAST_MODEL = 'claude-haiku-4-5'
+export const DEFAULT_MODEL = 'claude-sonnet-5-6'
+export const FAST_MODEL = 'claude-haiku-5-5'
 ```
 
 Niente `temperature`: sui modelli Claude 5.x un valore non di default dà 400. Le opzioni specifiche di Anthropic (thinking, effort, cache) passano da `providerOptions.anthropic`.

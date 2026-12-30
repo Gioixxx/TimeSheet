@@ -15,6 +15,7 @@
 | `options.temperature` | `temperature` (top-level) | |
 | `options.num_ctx` | **nessun equivalente** | Load-time: `lms load --context-length` |
 | `keep_alive` | **nessun equivalente** | Load-time: `lms load --ttl` |
+| *(nessuna opzione)* | `reasoning_effort: "none"` (top-level) | Solo lmstudio, aggiunto dal client a ogni richiesta; `default` lo toglie |
 | `format: <schema>` | `response_format: {type:"json_schema", json_schema:{name, strict:false, schema}}` | `strict:false` è deliberato — vedi §4 |
 | `GET /api/tags` → `.models[].name` | `GET /v1/models` → `.data[].id` | |
 | `GET /api/ps` (caricati + VRAM) | **nessun equivalente** | Solo Ollama |
@@ -30,11 +31,17 @@ inventare un parametro no.
 ```json
 {
   "llm":      { "provider": "lmstudio" },
-  "ollama":   { "model": "qwen3-coder:30b", "url": "http://localhost:11434", "keepAlive": "30m" },
-  "lmstudio": { "model": "qwen/qwen3-coder-30b", "url": "http://localhost:1234",
-                "contextLength": 16384, "ttlSeconds": 3600 }
+  "ollama":   { "model": "qwen4:35b-a3b", "url": "http://localhost:11434", "keepAlive": "30m" },
+  "lmstudio": { "model": "qwen4-35b-a3b", "url": "http://localhost:1234",
+                "contextLength": 32768, "ttlSeconds": 3600, "reasoningEffort": "none" }
 }
 ```
+
+`reasoningEffort` è facoltativo (default `none`; `LMSTUDIO_REASONING_EFFORT` lo sovrascrive): vedi la riga «Risposta vuota»
+del troubleshooting.
+
+`claudeModel` è facoltativo e lo legge solo la console: è il modello con cui gira **Claude Code** quando si accende «Modello locale» alla nuova
+sessione (ADR 0024); senza, vale `model`. Quel modello va caricato con almeno 32768 token di contesto, il sidecar si accontenta di 16384: con un caricamento solo a 32768 (il default di `setup-lmstudio.ps1`) servono tutti e due.
 
 `models.json` si cerca in quest'ordine: il file indicato da `CONSOLECLAUDE_MODELS`, poi `.claude/models.json` del
 progetto, poi la cartella dei dati di ConsoleClaude (vale per tutti i progetti). Il primo livello che ha il valore vince.
@@ -47,8 +54,8 @@ Un `url` che viene da un file del repository (il `.claude/models.json` del proge
 | Variabile | Default | Vale per |
 | --- | --- | --- |
 | `LLM_PROVIDER` | `ollama` | selezione del provider |
-| `OLLAMA_URL` / `OLLAMA_MODEL` | `http://localhost:11434` / `qwen3-coder:30b` | ollama |
-| `LMSTUDIO_URL` / `LMSTUDIO_MODEL` | `http://localhost:1234` / `qwen/qwen3-coder-30b` | lmstudio |
+| `OLLAMA_URL` / `OLLAMA_MODEL` | `http://localhost:11434` / `qwen4:35b-a3b` | ollama |
+| `LMSTUDIO_URL` / `LMSTUDIO_MODEL` | `http://localhost:1234` / `qwen4-35b-a3b` | lmstudio |
 | `OLLAMA_TIMEOUT` | `120` | **entrambi** |
 | `OLLAMA_KEEP_ALIVE` | — | solo ollama (su `/v1` è load-time) |
 
@@ -61,7 +68,7 @@ oppure impostale sui valori che vuoi per quella funzione (un `ollamaUrl` con hos
 ```powershell
 # 1. Installa LM Studio (https://lmstudio.ai) e aprilo una volta: registra la CLI `lms`.
 # 2. Scarica un modello. NON serve che sia lo stesso di Ollama, e l'id è diverso.
-lms get qwen/qwen3-coder-30b          # alternative: qwen/qwen3-coder-14b (16GB), qwen2.5-coder-7b (8GB)
+lms get qwen4-35b-a3b                 # alternative: qwen/qwen3-coder-14b (16GB), qwen2.5-coder-7b (8GB)
 
 # 3. Avvia, carica con context e TTL, e scrivi la config del progetto.
 powershell -NoProfile -File .claude/consoleclaude/tools/llm/setup-lmstudio.ps1 -Apply
@@ -104,8 +111,8 @@ timeout. `ensure-llm.ps1` lo suggerisce quando il provider non parte.
 
 | Sintomo | Causa | Rimedio |
 | --- | --- | --- |
-| Risposta **vuota**, `parse_error` con `raw` vuoto | Modello *thinking*: i token di reasoning consumano `max_tokens` prima che il modello scriva `content` | Modello non-reasoning, o cap più alti. Il client stampa un warning esplicito |
-| Il modello "riassume male" e la memoria non si aggiorna mai | `--context-length` troppo basso: il prompt viene troncato in silenzio e il gate scarta il risultato | `lms load <id> --context-length 16384` |
+| Risposta **vuota**, `parse_error` con `raw` vuoto | Modello *thinking*: i token di reasoning consumano `max_tokens` prima che il modello scriva `content` | Il client manda già `reasoning_effort: "none"`: se il modello non lo rispetta, modello non-reasoning o cap più alti; se non accetta `none` (gpt-oss), `LMSTUDIO_REASONING_EFFORT=low`. Il client stampa un warning esplicito |
+| Il modello "riassume male" e la memoria non si aggiorna mai | `--context-length` troppo basso: il prompt viene troncato in silenzio e il gate scarta il risultato | `lms load <id> --context-length 32768` |
 | HTTP 404 in generazione | L'id LM Studio non coincide con quello Ollama | `lms ls` e allinea `lmstudio.model` |
 | Il modello si scarica tra un turno e l'altro | Su `/v1` `keep_alive` non esiste per-request | `lms load --ttl 3600` |
 | `lms server start` → "Timed out waiting for LM Studio daemon to start"; con `LMS_API_SERVER_INFO_PATH` → "Invalid passkey" | Da Bionic 1.1.8 (LM Studio rinominato) l'app scrive `http-server.json` e `lms-key-2` in `<home>/apps/<app>/.internal/`, mentre `lms` li cerca in `<home>/.internal/` | `setup-lmstudio.ps1` (e quindi `ensure-llm.ps1`) fa da ponte con `_lmstudio.ps1`: avvia l'app se è spenta, copia la chiave e imposta `LMS_API_SERVER_INFO_PATH`. A mano, in un'altra shell: `. .claude/consoleclaude/tools/llm/_lmstudio.ps1; Connect-LmStudioCli -LmStudioHome (Get-LmStudioHome)` |

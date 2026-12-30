@@ -6,7 +6,7 @@
     Punto d'ingresso unico per /session-start e per la console, che lo lancia
     all'apertura della prima sessione con il sidecar: serve un server locale
     con cui il sidecar possa parlare. Risolve il provider
-    (LLM_PROVIDER > models.json .llm.provider > ollama) e delega allo script
+    (LLM_PROVIDER > models.json .llm.provider > lmstudio) e delega allo script
     specifico: ensure-ollama.ps1 oppure setup-lmstudio.ps1.
 
     Non esiste un solo script che avvia "il provider": ensure-ollama.ps1 resta

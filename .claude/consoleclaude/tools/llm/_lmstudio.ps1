@@ -153,3 +153,19 @@ function Connect-LmStudioCli {
     $env:LMS_API_SERVER_INFO_PATH = $app.Path
     return [pscustomobject]@{ Mode = 'bridge'; InfoPath = $app.Path; Detail = "app pid $($app.Pid), porta $($app.Port)" }
 }
+
+function Get-LmStudioLoadArgs {
+    # Argomenti di `lms load`: contesto e TTL (su /v1 non esistono per-request) e `--parallel 1`.
+    # Il sidecar e la coda locale chiamano il modello una richiesta alla volta: con i 4 slot di default
+    # una richiesta breve (classify_task) impiegava 9,2 s invece di 3,7 s, e il tempo al primo token di
+    # un modulo da 1500 token 12,5 s invece di 2,6 s (Qwen4-35B-A3B, 2026-12-19). La velocita' di
+    # generazione e la RAM non cambiano; `--gpu max` e `--speculative-draft-mtp` non hanno dato un
+    # guadagno misurabile e non si usano.
+    param(
+        [Parameter(Mandatory = $true)][string]$Model,
+        [Parameter(Mandatory = $true)][int]$ContextLength,
+        [Parameter(Mandatory = $true)][int]$TtlSeconds
+    )
+
+    return @($Model, '--context-length', [string]$ContextLength, '--ttl', [string]$TtlSeconds, '--parallel', '1')
+}

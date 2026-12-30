@@ -39,7 +39,7 @@ Claude Code non partecipa — legge la memoria come sempre, senza sapere chi la 
 
 2. Modello scaricato (scegli uno):
    ```bash
-   ollama pull qwen3-coder:30b    # default — code-aware, ~19GB
+   ollama pull qwen4:35b-a3b      # default — ~37GB
    ollama pull qwen2.5-coder:7b   # alternativa low-RAM code-aware, ~4GB
    ollama pull llama3.2:3b        # leggero per macchine con poca RAM, ~2GB
    ```
@@ -75,7 +75,7 @@ L'installazione della libreria crea `.claude/memory-sync.json` con `"enabled": f
 |-------|---------|-------------|
 | `enabled` | `false` | Interruttore del progetto |
 | `provider` | (da `models.json`) | `ollama` o `lmstudio` |
-| `model` | (da `models.json`, poi `qwen3-coder:30b`) | Modello da usare |
+| `model` | (da `models.json`, poi `qwen4:35b-a3b`) | Modello da usare |
 | `ollamaUrl` | (da `models.json`, poi `http://localhost:11434`) | URL del server; da questo file vale solo un host locale (`localhost`, `127.0.0.1`, `::1`) |
 | `files.sprint` | spento se manca (`true` nel template) | Aggiorna sprint.md; vale solo il booleano `true` |
 | `files.techDebt` | spento se manca (`true` nel template) | Aggiorna tech-debt.md con TODO/FIXME; vale solo il booleano `true` |
@@ -108,7 +108,7 @@ Se un file ha un'intestazione che dice che lo aggiorna memory-sync, l'Archivista
 
 | Macchina | Modello | RAM |
 |----------|---------|-----|
-| Capiente (32GB+) | `qwen3-coder:30b` (default) | ~19GB |
+| Capiente (48GB+) | `qwen4:35b-a3b` (default) | ~37GB |
 | Standard (8-16GB) | `qwen2.5-coder:7b` | ~5GB |
 | RAM limitata (≤8GB) | `llama3.2:3b` | ~2GB |
 | Solo testo (no codice) | `mistral:7b` | ~4GB |

@@ -8,7 +8,7 @@ Un esito dichiarato (passa, corretto, finito) vale solo se poggia su un comando 
 
 ## Prima di dichiararlo
 1. Individua il comando che prova l'affermazione.
-2. Lancialo per intero, non una parte.
+2. Lancialo per intero, non una parte. Se il progetto ha `tools/check.js` (azione `check`, o `npm run check`): test mirati e lint in una riga; `--full` per la suite intera.
 3. Leggi l'output e il codice d'uscita; conta i fallimenti.
 4. Se l'output smentisce, riporta lo stato reale con l'evidenza; se conferma, afferma l'esito citando l'evidenza.
 
