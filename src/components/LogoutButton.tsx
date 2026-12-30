@@ -3,6 +3,7 @@
 import { useTransition } from 'react'
 import { LogOut } from 'lucide-react'
 import { logout } from '@/lib/auth-actions'
+import { actionErrorMessage } from '@/lib/action-error'
 import styles from './Navbar.module.css'
 
 /**
@@ -35,7 +36,11 @@ export default function LogoutButton() {
       onClick={() =>
         startTransition(async () => {
           await clearClientCaches()
-          await logout()
+          try {
+            await logout()
+          } catch (error) {
+            alert(actionErrorMessage(error))
+          }
         })
       }
     >

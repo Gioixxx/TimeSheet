@@ -1,6 +1,7 @@
 import { unstable_rethrow } from 'next/navigation'
 
-const ACTION_ERROR_MESSAGE = 'Operazione non riuscita: controlla la connessione e riprova.'
+const ACTION_ERROR_MESSAGE =
+  'Operazione non riuscita: controlla la connessione e riprova. Se succede ancora, la sessione potrebbe essere scaduta: ricarica la pagina.'
 
 /**
  * Messaggio per una server action fallita (rete assente, server irraggiungibile). Senza un

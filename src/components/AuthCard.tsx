@@ -11,12 +11,12 @@ export default function AuthCard({
   children: ReactNode
 }) {
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.card}>
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.subtitle}>{subtitle}</p>
         {children}
       </div>
-    </div>
+    </main>
   )
 }

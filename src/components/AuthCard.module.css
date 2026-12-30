@@ -89,13 +89,14 @@
   margin-top: 6px;
   background: var(--primary-solid);
   color: white;
+  text-align: center;
   border: none;
   border-radius: var(--radius-sm);
   padding: 11px;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
+  transition: filter 0.15s, opacity 0.15s;
 }
 
 .submit:hover:not(:disabled) {

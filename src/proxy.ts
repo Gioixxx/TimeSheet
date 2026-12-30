@@ -7,7 +7,7 @@ const PUBLIC_PATHS = ['/login', '/setup']
 export default async function proxy(request: NextRequest) {
   if (!isAuthEnabled()) return NextResponse.next()
 
-  const { pathname } = request.nextUrl
+  const { pathname, search } = request.nextUrl
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p)
 
   const token = request.cookies.get(SESSION_COOKIE)?.value
@@ -15,7 +15,7 @@ export default async function proxy(request: NextRequest) {
 
   if (!isPublic && !session) {
     const url = new URL('/login', request.url)
-    url.searchParams.set('from', pathname)
+    url.searchParams.set('from', pathname + search)
     return NextResponse.redirect(url)
   }
 
