@@ -1,7 +1,7 @@
 .page {
   /* Colori di stato leggibili nei temi chiari e scuri: l'ambra e il verde si mescolano al colore
      del testo del tema (più chiari sullo scuro, più scuri sul chiaro) per tenere il contrasto. */
-  --amber: color-mix(in srgb, #f59e0b 55%, var(--text));
+  --amber: color-mix(in srgb, #f59e0b 45%, var(--text));
   --ok: color-mix(in srgb, var(--success) 60%, var(--text));
   --blue: color-mix(in srgb, #3b82f6 55%, var(--text));
 

@@ -118,51 +118,52 @@ export default async function Home({
   return (
     <div className={styles.page}>
       <Navbar showLogout={isAuthEnabled()} />
+      <main className="page-main">
+        <div className={styles.stats}>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Voci totali</p>
+            <p className={styles.statValue}>{totalCount}</p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Ore totali</p>
+            <p className={styles.statValue}>
+              {totalHours}
+              <span className={styles.statUnit}>h</span>
+            </p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Questa settimana</p>
+            <p className={styles.statValue}>
+              {weekHours}
+              <span className={styles.statUnit}>h</span>
+            </p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Clienti</p>
+            <p className={styles.statValue}>{clientCount}</p>
+          </div>
+        </div>
 
-      <div className={styles.stats}>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Voci totali</p>
-          <p className={styles.statValue}>{totalCount}</p>
+        <div className={styles.content}>
+          <div className={styles.formColumn}>
+            <TimeEntryForm clients={clients} projects={projects} tags={tags} />
+          </div>
+          <div className={styles.listColumn}>
+            <ReminderList />
+            <TaskBoard clients={clients} projects={projects} tags={tags} />
+            <Suspense>
+              <FilterBar clients={clients} />
+            </Suspense>
+            <TimeEntryList
+              entries={entries}
+              currentPage={page}
+              totalPages={totalPages}
+              totalCount={total}
+              isFiltered={isFiltered}
+            />
+          </div>
         </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Ore totali</p>
-          <p className={styles.statValue}>
-            {totalHours}
-            <span className={styles.statUnit}>h</span>
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Questa settimana</p>
-          <p className={styles.statValue}>
-            {weekHours}
-            <span className={styles.statUnit}>h</span>
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Clienti</p>
-          <p className={styles.statValue}>{clientCount}</p>
-        </div>
-      </div>
-
-      <div className={styles.content}>
-        <div className={styles.formColumn}>
-          <TimeEntryForm clients={clients} projects={projects} tags={tags} />
-        </div>
-        <div className={styles.listColumn}>
-          <ReminderList />
-          <TaskBoard clients={clients} projects={projects} tags={tags} />
-          <Suspense>
-            <FilterBar clients={clients} />
-          </Suspense>
-          <TimeEntryList
-            entries={entries}
-            currentPage={page}
-            totalPages={totalPages}
-            totalCount={total}
-            isFiltered={isFiltered}
-          />
-        </div>
-      </div>
+      </main>
     </div>
   )
 }

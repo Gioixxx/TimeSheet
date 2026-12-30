@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useSyncExternalStore } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { themes, DEFAULT_THEME_ID, type Theme } from '@/lib/themes';
 
 const STORAGE_KEY = 'timesheet-theme';
@@ -71,7 +72,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
-      {children}
+      {/* framer-motion anima via JS: la media query di globals.css non lo raggiunge */}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </ThemeContext.Provider>
   );
 }

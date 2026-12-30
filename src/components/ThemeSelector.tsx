@@ -11,6 +11,7 @@ export function ThemeSelector() {
   const { theme, setTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -26,11 +27,21 @@ export function ThemeSelector() {
   const lightThemes = themes.filter((t) => t.colorScheme === 'light');
 
   return (
-    <div className={styles.container} ref={dropdownRef}>
-      <button 
+    <div
+      className={styles.container}
+      ref={dropdownRef}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !isOpen) return;
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }}
+    >
+      <button
+        ref={triggerRef}
         className={`${styles.trigger} ${isOpen ? styles.triggerActive : ''}`} 
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Seleziona tema"
+        aria-expanded={isOpen}
         title="Seleziona tema"
       >
         <Palette size={16} />
@@ -78,7 +89,7 @@ export function ThemeSelector() {
                 {lightThemes.map((t) => (
                   <button
                     key={t.id}
-                    className={`${styles.swatch} ${styles.swatchLight} ${theme.id === t.id ? styles.active : ''}`}
+                    className={`${styles.swatch} ${theme.id === t.id ? styles.active : ''}`}
                     style={{ '--theme-primary': t.primary, '--theme-bg': t.vars['--bg-base'] } as React.CSSProperties}
                     onClick={() => {
                       setTheme(t);

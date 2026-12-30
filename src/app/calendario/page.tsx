@@ -196,128 +196,129 @@ export default async function CalendarioPage({
   return (
     <div className={styles.page}>
       <Navbar centerSlot={monthNav} showLogout={isAuthEnabled()} />
-
-      <div className={styles.stats}>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Ore del mese</p>
-          <p className={styles.statValue}>{(totalMinutes / 60).toFixed(1)}<span className={styles.statUnit}>h</span></p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Ore attese</p>
-          <p className={styles.statValue}>
-            {(expectedMinutes / 60).toFixed(0)}
-            <span className={styles.statUnit}>h</span>
-            <span className={styles.statSub}>
-              {workingDays}gg lav.{ferieDays > 0 && ` − ${formatDays(ferieDays)}gg ferie`}
-            </span>
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Avanzamento</p>
-          <p className={styles.statValue}>
-            {expectedMinutes > 0 ? Math.round((totalMinutes / expectedMinutes) * 100) : 0}
-            <span className={styles.statUnit}>%</span>
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Giorni attivi</p>
-          <p className={styles.statValue}>{activeDays}<span className={styles.statSub}>/ {formatDays(effectiveWorkingDays)}</span></p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Media / giorno attivo</p>
-          <p className={styles.statValue}>
-            {activeDays > 0 ? ((totalMinutes / activeDays) / 60).toFixed(1) : '0.0'}
-            <span className={styles.statUnit}>h</span>
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Giorno più intenso</p>
-          <p className={styles.statValue}>
-            {busiestDay.key
-              ? `${busiestDay.key.split('-')[2]}/${busiestDay.key.split('-')[1]} · ${formatHours(busiestDay.minutes)}`
-              : '—'}
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Straordinari mese</p>
-          <p className={styles.statValue}>
-            {totalOvertimeMinutes > 0 ? `+${(totalOvertimeMinutes / 60).toFixed(1)}` : '0'}
-            <span className={styles.statUnit}>h</span>
-          </p>
-        </div>
-      </div>
-
-      <div className={styles.viewSwitch}>
-        <CalendarViewSwitch active="griglia" month={`${year}-${String(month).padStart(2, '0')}`} />
-      </div>
-
-      <div className={styles.calendarWrap}>
-        <div className={styles.dayHeaders}>
-          {DAY_NAMES.map((d) => (
-            <div key={d} className={styles.dayHeader}>{d}</div>
-          ))}
-        </div>
-        <div className={styles.grid}>
-          {weeks.map((week, wi) => (
-            <React.Fragment key={wi}>
-              {week.map((cell) =>
-                cell.day === null ? (
-                  <div
-                    key={cell.key}
-                    className={`${styles.cell} ${styles.cellEmpty}`}
-                  />
-                ) : (
-                  <Link
-                    key={cell.key}
-                    href={`/calendario/${cell.key}`}
-                    className={[
-                      styles.cell,
-                      styles.cellClickable,
-                      cell.minutes > 0 ? colorClass(cell.minutes) : '',
-                      cell.key === todayKey ? styles.cellToday : '',
-                      cell.isHoliday ? styles.cellHoliday : '',
-                      cell.isWeekend && !cell.isHoliday ? styles.cellWeekend : '',
-                    ].filter(Boolean).join(' ')}
-                  >
-                    <span className={styles.cellDay}>{cell.day}</span>
-                    {cell.isHoliday && <span className={styles.cellFestivo}>festivo</span>}
-                    {cell.minutes > 0 && (
-                      <span className={styles.cellHours}>{formatHours(cell.minutes)}</span>
-                    )}
-                    {cell.minutes > 480 && (
-                      <span className={styles.cellOvertime}>+{formatHours(cell.minutes - 480)}</span>
-                    )}
-                    {reminderDayMap.has(cell.key) && (
-                      <span
-                        className={styles.cellReminders}
-                        title={reminderDayMap.get(cell.key)!.join('\n')}
-                      >
-                        <Bell size={9} />
-                        {reminderDayMap.get(cell.key)!.length > 1
-                          ? reminderDayMap.get(cell.key)!.length
-                          : reminderDayMap.get(cell.key)![0].slice(0, 14)}
-                      </span>
-                    )}
-                  </Link>
-                )
-              )}
-              <div key={`week-total-${wi}`} className={styles.weekTotalCell}>
-                {formatHours(week.reduce((sum, c) => sum + c.minutes, 0))}
-              </div>
-            </React.Fragment>
-          ))}
+      <main className="page-main">
+        <div className={styles.stats}>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Ore del mese</p>
+            <p className={styles.statValue}>{(totalMinutes / 60).toFixed(1)}<span className={styles.statUnit}>h</span></p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Ore attese</p>
+            <p className={styles.statValue}>
+              {(expectedMinutes / 60).toFixed(0)}
+              <span className={styles.statUnit}>h</span>
+              <span className={styles.statSub}>
+                {workingDays}gg lav.{ferieDays > 0 && ` − ${formatDays(ferieDays)}gg ferie`}
+              </span>
+            </p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Avanzamento</p>
+            <p className={styles.statValue}>
+              {expectedMinutes > 0 ? Math.round((totalMinutes / expectedMinutes) * 100) : 0}
+              <span className={styles.statUnit}>%</span>
+            </p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Giorni attivi</p>
+            <p className={styles.statValue}>{activeDays}<span className={styles.statSub}>/ {formatDays(effectiveWorkingDays)}</span></p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Media / giorno attivo</p>
+            <p className={styles.statValue}>
+              {activeDays > 0 ? ((totalMinutes / activeDays) / 60).toFixed(1) : '0.0'}
+              <span className={styles.statUnit}>h</span>
+            </p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Giorno più intenso</p>
+            <p className={styles.statValue}>
+              {busiestDay.key
+                ? `${busiestDay.key.split('-')[2]}/${busiestDay.key.split('-')[1]} · ${formatHours(busiestDay.minutes)}`
+                : '—'}
+            </p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Straordinari mese</p>
+            <p className={styles.statValue}>
+              {totalOvertimeMinutes > 0 ? `+${(totalOvertimeMinutes / 60).toFixed(1)}` : '0'}
+              <span className={styles.statUnit}>h</span>
+            </p>
+          </div>
         </div>
 
-        <div className={styles.legend}>
-          <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.colorLow}`} /> &lt;2h</span>
-          <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.colorMid}`} /> 2–5h</span>
-          <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.colorHigh}`} /> 5–8h</span>
-          <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.colorFull}`} /> 8h+</span>
-          <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.cellWeekend}`} /> weekend</span>
-          <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.cellHoliday}`} /> festivo</span>
-          <span className={styles.legendItem}><Bell size={10} style={{ color: 'var(--primary)' }} /> reminder</span>
+        <div className={styles.viewSwitch}>
+          <CalendarViewSwitch active="griglia" month={`${year}-${String(month).padStart(2, '0')}`} />
         </div>
-      </div>
+
+        <div className={styles.calendarWrap}>
+          <div className={styles.dayHeaders}>
+            {DAY_NAMES.map((d) => (
+              <div key={d} className={styles.dayHeader}>{d}</div>
+            ))}
+          </div>
+          <div className={styles.grid}>
+            {weeks.map((week, wi) => (
+              <React.Fragment key={wi}>
+                {week.map((cell) =>
+                  cell.day === null ? (
+                    <div
+                      key={cell.key}
+                      className={`${styles.cell} ${styles.cellEmpty}`}
+                    />
+                  ) : (
+                    <Link
+                      key={cell.key}
+                      href={`/calendario/${cell.key}`}
+                      className={[
+                        styles.cell,
+                        styles.cellClickable,
+                        cell.minutes > 0 ? colorClass(cell.minutes) : '',
+                        cell.key === todayKey ? styles.cellToday : '',
+                        cell.isHoliday ? styles.cellHoliday : '',
+                        cell.isWeekend && !cell.isHoliday ? styles.cellWeekend : '',
+                      ].filter(Boolean).join(' ')}
+                    >
+                      <span className={styles.cellDay}>{cell.day}</span>
+                      {cell.isHoliday && <span className={styles.cellFestivo}>festivo</span>}
+                      {cell.minutes > 0 && (
+                        <span className={styles.cellHours}>{formatHours(cell.minutes)}</span>
+                      )}
+                      {cell.minutes > 480 && (
+                        <span className={styles.cellOvertime}>+{formatHours(cell.minutes - 480)}</span>
+                      )}
+                      {reminderDayMap.has(cell.key) && (
+                        <span
+                          className={styles.cellReminders}
+                          title={reminderDayMap.get(cell.key)!.join('\n')}
+                        >
+                          <Bell size={9} />
+                          {reminderDayMap.get(cell.key)!.length > 1
+                            ? reminderDayMap.get(cell.key)!.length
+                            : reminderDayMap.get(cell.key)![0].slice(0, 14)}
+                        </span>
+                      )}
+                    </Link>
+                  )
+                )}
+                <div key={`week-total-${wi}`} className={styles.weekTotalCell}>
+                  {formatHours(week.reduce((sum, c) => sum + c.minutes, 0))}
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
+
+          <div className={styles.legend}>
+            <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.colorLow}`} /> &lt;2h</span>
+            <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.colorMid}`} /> 2–5h</span>
+            <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.colorHigh}`} /> 5–8h</span>
+            <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.colorFull}`} /> 8h+</span>
+            <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.cellWeekend}`} /> weekend</span>
+            <span className={styles.legendItem}><span className={`${styles.legendDot} ${styles.cellHoliday}`} /> festivo</span>
+            <span className={styles.legendItem}><Bell size={10} style={{ color: 'var(--primary)' }} /> reminder</span>
+          </div>
+        </div>
+      </main>
     </div>
   )
 }

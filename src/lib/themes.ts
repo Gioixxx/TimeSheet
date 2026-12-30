@@ -149,7 +149,7 @@ export const themes: Theme[] = [
       '--primary': '#e11d48',
       '--primary-hover': '#f43f5e',
       '--primary-solid': '#e11d48',
-      '--primary-text': '#f43f5e',
+      '--primary-text': '#fb7185',
       '--primary-glow': 'rgba(225, 29, 72, 0.25)',
       '--border-focus': 'rgba(225, 29, 72, 0.7)',
       '--shadow-lift': '0 12px 32px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(225, 29, 72, 0.2)',

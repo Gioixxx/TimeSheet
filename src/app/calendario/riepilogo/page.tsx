@@ -79,102 +79,104 @@ export default async function RiepilogoPage({ searchParams }: { searchParams: Se
   return (
     <div className={styles.page}>
       <Navbar centerSlot={monthNav} showLogout={isAuthEnabled()} />
-      <h1 className={styles.srOnly}>Riepilogo di {monthLabel}</h1>
+      <main className="page-main">
+        <h1 className={styles.srOnly}>Riepilogo di {monthLabel}</h1>
 
-      <div className={styles.stats}>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Ore lavorate</p>
-          <p className={styles.statValue}>{formatDuration(totals.workedMinutes)}</p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Ore attese</p>
-          <p className={styles.statValue}>{formatDuration(totals.expectedMinutes)}</p>
-          <span className={styles.statSub}>
-            {totals.workingDays}gg lav.{totals.ferieDays > 0 && ` − ${formatDays(totals.ferieDays)}gg ferie`}
-          </span>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Avanzamento</p>
-          <p className={styles.statValue}>
-            {totals.progressPct}
-            <span className={styles.statUnit}>%</span>
-          </p>
-          <div
-            className={styles.progress}
-            role="progressbar"
-            aria-label="Avanzamento rispetto alle ore attese"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.min(totals.progressPct, 100)}
-          >
-            <div className={styles.progressFill} style={{ width: `${Math.min(totals.progressPct, 100)}%` }} />
+        <div className={styles.stats}>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Ore lavorate</p>
+            <p className={styles.statValue}>{formatDuration(totals.workedMinutes)}</p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Ore attese</p>
+            <p className={styles.statValue}>{formatDuration(totals.expectedMinutes)}</p>
+            <span className={styles.statSub}>
+              {totals.workingDays}gg lav.{totals.ferieDays > 0 && ` − ${formatDays(totals.ferieDays)}gg ferie`}
+            </span>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Avanzamento</p>
+            <p className={styles.statValue}>
+              {totals.progressPct}
+              <span className={styles.statUnit}>%</span>
+            </p>
+            <div
+              className={styles.progress}
+              role="progressbar"
+              aria-label="Avanzamento rispetto alle ore attese"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(totals.progressPct, 100)}
+            >
+              <div className={styles.progressFill} style={{ width: `${Math.min(totals.progressPct, 100)}%` }} />
+            </div>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Straordinario</p>
+            <p className={totals.overtimeMinutes > 0 ? `${styles.statValue} ${styles.statValueWarn}` : styles.statValue}>
+              {totals.overtimeMinutes > 0 ? formatSigned(totals.overtimeMinutes) : '0h'}
+            </p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Assenze</p>
+            {permessiMinutes > 0 || ferieMinutes > 0 ? (
+              <div className={styles.statLines}>
+                {permessiMinutes > 0 && <span>Permessi {formatDuration(permessiMinutes)}</span>}
+                {ferieMinutes > 0 && <span>Ferie {formatDuration(ferieMinutes, 'FERIE')}</span>}
+              </div>
+            ) : (
+              <p className={styles.statValue}>—</p>
+            )}
+          </div>
+          <div className={totals.missingDays.length > 0 ? `${styles.statCard} ${styles.statCardWarn}` : styles.statCard}>
+            <p className={styles.statLabel}>Senza voci</p>
+            <p className={totals.missingDays.length > 0 ? `${styles.statValue} ${styles.statValueWarn}` : styles.statValue}>
+              {totals.missingDays.length}
+            </p>
+            {totals.missingDays.length > 0 && (
+              <span className={`${styles.statSub} ${styles.statSubWarn}`}>
+                {missingListed}
+                {missingMore > 0 && ` +${missingMore}`}
+              </span>
+            )}
           </div>
         </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Straordinario</p>
-          <p className={totals.overtimeMinutes > 0 ? `${styles.statValue} ${styles.statValueWarn}` : styles.statValue}>
-            {totals.overtimeMinutes > 0 ? formatSigned(totals.overtimeMinutes) : '0h'}
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Assenze</p>
-          {permessiMinutes > 0 || ferieMinutes > 0 ? (
-            <div className={styles.statLines}>
-              {permessiMinutes > 0 && <span>Permessi {formatDuration(permessiMinutes)}</span>}
-              {ferieMinutes > 0 && <span>Ferie {formatDuration(ferieMinutes, 'FERIE')}</span>}
-            </div>
-          ) : (
-            <p className={styles.statValue}>—</p>
-          )}
-        </div>
-        <div className={totals.missingDays.length > 0 ? `${styles.statCard} ${styles.statCardWarn}` : styles.statCard}>
-          <p className={styles.statLabel}>Senza voci</p>
-          <p className={totals.missingDays.length > 0 ? `${styles.statValue} ${styles.statValueWarn}` : styles.statValue}>
-            {totals.missingDays.length}
-          </p>
-          {totals.missingDays.length > 0 && (
-            <span className={`${styles.statSub} ${styles.statSubWarn}`}>
-              {missingListed}
-              {missingMore > 0 && ` +${missingMore}`}
-            </span>
-          )}
-        </div>
-      </div>
 
-      {typeParts.length > 0 && (
-        <p className={styles.byType}>
-          <span className={styles.byTypeLabel}>Per tipo:</span>
-          {typeParts.join(' · ')}
-        </p>
-      )}
-
-      <div className={styles.toolbar}>
-        <CalendarViewSwitch active="riepilogo" month={monthParam} />
-        {(!isCurrentMonth || entries.length > 0) && (
-          <Link
-            href={isCurrentMonth ? `#giorno-${todayKey}` : `/calendario/riepilogo#giorno-${todayKey}`}
-            className={styles.toolLink}
-          >
-            Vai a oggi
-          </Link>
+        {typeParts.length > 0 && (
+          <p className={styles.byType}>
+            <span className={styles.byTypeLabel}>Per tipo:</span>
+            {typeParts.join(' · ')}
+          </p>
         )}
-      </div>
 
-      {entries.length === 0 ? (
-        <div className={styles.empty}>
-          <p>Nessuna voce registrata a {monthLabel}</p>
-          <Link href="/oggi" prefetch={false} className={styles.addLink}>
-            <Plus size={14} aria-hidden />
-            Aggiungi voce
-          </Link>
+        <div className={styles.toolbar}>
+          <CalendarViewSwitch active="riepilogo" month={monthParam} />
+          {(!isCurrentMonth || entries.length > 0) && (
+            <Link
+              href={isCurrentMonth ? `#giorno-${todayKey}` : `/calendario/riepilogo#giorno-${todayKey}`}
+              className={styles.toolLink}
+            >
+              Vai a oggi
+            </Link>
+          )}
         </div>
-      ) : (
-        <div className={styles.days}>
-          {days.map((day) => (
-            <MonthSummaryDay key={day.key} day={day} year={year} month={month} />
-          ))}
-        </div>
-      )}
+
+        {entries.length === 0 ? (
+          <div className={styles.empty}>
+            <p>Nessuna voce registrata a {monthLabel}</p>
+            <Link href="/oggi" prefetch={false} className={styles.addLink}>
+              <Plus size={14} aria-hidden />
+              Aggiungi voce
+            </Link>
+          </div>
+        ) : (
+          <div className={styles.days}>
+            {days.map((day) => (
+              <MonthSummaryDay key={day.key} day={day} year={year} month={month} />
+            ))}
+          </div>
+        )}
+      </main>
     </div>
   )
 }

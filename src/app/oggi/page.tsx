@@ -94,131 +94,132 @@ export default async function OggiPage({
   return (
     <div className={styles.page}>
       <Navbar showLogout={isAuthEnabled()} />
-
-      <div className={styles.stats}>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Ore oggi</p>
-          <p className={styles.statValue}>
-            {todayHours}
-            <span className={styles.statUnit}>h</span>
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Voci oggi</p>
-          <p className={styles.statValue}>{entries.length}</p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Breakdown</p>
-          <p className={styles.statValueSmall}>
-            {breakdownItems.length > 0 ? breakdownItems.join(' · ') : '—'}
-          </p>
-        </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Questa settimana</p>
-          <p className={styles.statValue}>
-            {weekHours}
-            <span className={styles.statUnit}>h</span>
-          </p>
-        </div>
-        {overtimeMin > 0 && (
+      <main className="page-main">
+        <div className={styles.stats}>
           <div className={styles.statCard}>
-            <p className={styles.statLabel}>Straordinari</p>
-            <p className={styles.statValue}>{formatOt(overtimeMin)}</p>
+            <p className={styles.statLabel}>Ore oggi</p>
+            <p className={styles.statValue}>
+              {todayHours}
+              <span className={styles.statUnit}>h</span>
+            </p>
           </div>
-        )}
-      </div>
-
-      <div className={styles.content}>
-        <div className={styles.formColumn}>
-          <TimeEntryForm clients={clients} projects={projects} tags={tags} defaultDate={rawDate ?? undefined} />
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Voci oggi</p>
+            <p className={styles.statValue}>{entries.length}</p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Breakdown</p>
+            <p className={styles.statValueSmall}>
+              {breakdownItems.length > 0 ? breakdownItems.join(' · ') : '—'}
+            </p>
+          </div>
+          <div className={styles.statCard}>
+            <p className={styles.statLabel}>Questa settimana</p>
+            <p className={styles.statValue}>
+              {weekHours}
+              <span className={styles.statUnit}>h</span>
+            </p>
+          </div>
+          {overtimeMin > 0 && (
+            <div className={styles.statCard}>
+              <p className={styles.statLabel}>Straordinari</p>
+              <p className={styles.statValue}>{formatOt(overtimeMin)}</p>
+            </div>
+          )}
         </div>
-        <div className={styles.listColumn}>
-          <ReminderList />
-          <Suspense>
-            <TaskBoard clients={clients} projects={projects} tags={tags} />
-          </Suspense>
 
-          <div className={styles.todayList}>
-            <h2 className={styles.listHeader}>
-              <Sun size={15} />
-              Voci di oggi
-              {entries.length > 0 && (
-                <span className={styles.listCount}>{entries.length}</span>
+        <div className={styles.content}>
+          <div className={styles.formColumn}>
+            <TimeEntryForm clients={clients} projects={projects} tags={tags} defaultDate={rawDate ?? undefined} />
+          </div>
+          <div className={styles.listColumn}>
+            <ReminderList />
+            <Suspense>
+              <TaskBoard clients={clients} projects={projects} tags={tags} />
+            </Suspense>
+
+            <div className={styles.todayList}>
+              <h2 className={styles.listHeader}>
+                <Sun size={15} />
+                Voci di oggi
+                {entries.length > 0 && (
+                  <span className={styles.listCount}>{entries.length}</span>
+                )}
+              </h2>
+
+              {entries.length === 0 ? (
+                <p className={styles.empty}>Nessuna voce oggi. Inizia a tracciare!</p>
+              ) : (
+                <ul className={styles.list}>
+                  {entries.map((entry) => {
+                    const { label, Icon } = activityMeta(entry.activityType)
+                    return (
+                      <li key={entry.id} className={styles.entry}>
+                        <div className={styles.entryTop}>
+                          <span className={styles.entryTitle}>{entry.title}</span>
+                          <div className={styles.entryRight}>
+                            <span className={styles.activityBadge} title={label}>
+                              <Icon size={12} aria-hidden />
+                              {label}
+                            </span>
+                            <span className={styles.duration}>
+                              {formatDuration(entry.duration, entry.activityType)}
+                            </span>
+                            <EditButton
+                              entry={{
+                                id: entry.id,
+                                title: entry.title,
+                                description: entry.description,
+                                activityType: entry.activityType,
+                                duration: entry.duration,
+                                date: entry.date,
+                                clientName: entry.client?.name ?? null,
+                                projectName: entry.project?.name ?? null,
+                                tags: entry.tags.map((t) => t.name),
+                              }}
+                            />
+                            <DeleteButton id={entry.id} />
+                          </div>
+                        </div>
+
+                        {entry.description && (
+                          <p className={styles.description}>{entry.description}</p>
+                        )}
+
+                        <div className={styles.entryMeta}>
+                          {entry.client && (
+                            <span className={styles.metaChip}>
+                              <User size={11} />
+                              {entry.client.name}
+                            </span>
+                          )}
+                          {entry.client && entry.project && (
+                            <span className={styles.metaSep}>›</span>
+                          )}
+                          {entry.project && (
+                            <span className={styles.metaChip}>
+                              <Briefcase size={11} />
+                              {entry.project.name}
+                            </span>
+                          )}
+                        </div>
+
+                        {entry.tags.length > 0 && (
+                          <div className={styles.tagList}>
+                            {entry.tags.map((tag) => (
+                              <span key={tag.id} className={styles.tag}>#{tag.name}</span>
+                            ))}
+                          </div>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
               )}
-            </h2>
-
-            {entries.length === 0 ? (
-              <p className={styles.empty}>Nessuna voce oggi. Inizia a tracciare!</p>
-            ) : (
-              <ul className={styles.list}>
-                {entries.map((entry) => {
-                  const { label, Icon } = activityMeta(entry.activityType)
-                  return (
-                    <li key={entry.id} className={styles.entry}>
-                      <div className={styles.entryTop}>
-                        <span className={styles.entryTitle}>{entry.title}</span>
-                        <div className={styles.entryRight}>
-                          <span className={styles.activityBadge} title={label}>
-                            <Icon size={12} aria-hidden />
-                            {label}
-                          </span>
-                          <span className={styles.duration}>
-                            {formatDuration(entry.duration, entry.activityType)}
-                          </span>
-                          <EditButton
-                            entry={{
-                              id: entry.id,
-                              title: entry.title,
-                              description: entry.description,
-                              activityType: entry.activityType,
-                              duration: entry.duration,
-                              date: entry.date,
-                              clientName: entry.client?.name ?? null,
-                              projectName: entry.project?.name ?? null,
-                              tags: entry.tags.map((t) => t.name),
-                            }}
-                          />
-                          <DeleteButton id={entry.id} />
-                        </div>
-                      </div>
-
-                      {entry.description && (
-                        <p className={styles.description}>{entry.description}</p>
-                      )}
-
-                      <div className={styles.entryMeta}>
-                        {entry.client && (
-                          <span className={styles.metaChip}>
-                            <User size={11} />
-                            {entry.client.name}
-                          </span>
-                        )}
-                        {entry.client && entry.project && (
-                          <span className={styles.metaSep}>›</span>
-                        )}
-                        {entry.project && (
-                          <span className={styles.metaChip}>
-                            <Briefcase size={11} />
-                            {entry.project.name}
-                          </span>
-                        )}
-                      </div>
-
-                      {entry.tags.length > 0 && (
-                        <div className={styles.tagList}>
-                          {entry.tags.map((tag) => (
-                            <span key={tag.id} className={styles.tag}>#{tag.name}</span>
-                          ))}
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
+            </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

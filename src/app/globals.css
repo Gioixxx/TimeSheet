@@ -173,3 +173,23 @@ a {
   background: var(--primary-glow);
   color: var(--primary-hover);
 }
+
+/* ── Contenuto principale ─────────────────────────────────────────────── */
+
+/* Solo semantica: i figli restano elementi flex del contenitore `.page` */
+.page-main {
+  display: contents;
+}
+
+/* ── Movimento ridotto ────────────────────────────────────────────────── */
+
+/* Durata minima e non `none`: le animazioni in entrata devono comunque arrivare allo stato finale */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -106,12 +106,13 @@
 .radioCol {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
   margin-top: 2px;
 }
 
 .radioLabel {
   display: inline-flex;
+  min-height: 24px;
   align-items: center;
   gap: 5px;
   font-size: 0.78rem;
