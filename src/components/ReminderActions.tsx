@@ -9,6 +9,7 @@ import {
   updateReminder,
 } from '@/app/actions'
 import { actionErrorMessage } from '@/lib/action-error'
+import { useBackdropClose } from '@/hooks/useBackdropClose'
 import { toDatetimeLocal } from './ReminderForm'
 import styles from './ReminderBoard.module.css'
 
@@ -25,6 +26,7 @@ type RecurrenceValue = '' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 
 export default function ReminderActions({ reminder }: { reminder: ReminderData }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const backdropClose = useBackdropClose()
   const fieldId = useId()
   const [isCompleting, startComplete] = useTransition()
   const [isClosingSeries, startCloseSeries] = useTransition()
@@ -141,7 +143,7 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
       <dialog
         ref={dialogRef}
         className={styles.editDialog}
-        onClick={(e) => { if (e.target === dialogRef.current) dialogRef.current?.close() }}
+        {...backdropClose}
       >
         <div className={styles.editHeader}>
           <h3 className={styles.editTitle}>Modifica reminder</h3>

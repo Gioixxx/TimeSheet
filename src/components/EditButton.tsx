@@ -7,6 +7,7 @@ import { Pencil, X } from 'lucide-react'
 import { timeEntrySchema, type TimeEntryInput } from '@/lib/schemas'
 import { updateTimeEntry } from '@/app/actions'
 import { actionErrorMessage } from '@/lib/action-error'
+import { useBackdropClose } from '@/hooks/useBackdropClose'
 import type { OverflowChoice, OverflowInfo } from '@/lib/day-overflow'
 import OverflowPrompt, { overflowKey } from './OverflowPrompt'
 import styles from './EditButton.module.css'
@@ -26,6 +27,7 @@ type EntrySnapshot = {
 
 export default function EditButton({ entry }: { entry: EntrySnapshot }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const backdropClose = useBackdropClose()
   const fieldId = useId()
   const [isPending, startTransition] = useTransition()
 
@@ -113,9 +115,7 @@ export default function EditButton({ entry }: { entry: EntrySnapshot }) {
         <Pencil size={14} />
       </button>
 
-      <dialog ref={dialogRef} className={styles.dialog} onClick={(e) => {
-        if (e.target === dialogRef.current) close()
-      }}>
+      <dialog ref={dialogRef} className={styles.dialog} {...backdropClose}>
         <div className={styles.header}>
           <h2 className={styles.title}>Modifica voce</h2>
           <button className={styles.closeBtn} onClick={close} type="button" aria-label="Chiudi">

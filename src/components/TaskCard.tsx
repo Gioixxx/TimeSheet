@@ -11,6 +11,7 @@ import {
 } from '@/lib/activity-types'
 import { deleteTask, logTaskAsEntry, updateTask } from '@/app/actions'
 import { actionErrorMessage } from '@/lib/action-error'
+import { useBackdropClose } from '@/hooks/useBackdropClose'
 import type { OverflowChoice, OverflowInfo } from '@/lib/day-overflow'
 import OverflowPrompt, { overflowKey } from './OverflowPrompt'
 import styles from './TaskBoard.module.css'
@@ -35,8 +36,10 @@ type Props = {
 
 export default function TaskCard({ task, clients, projects, tags }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const backdropClose = useBackdropClose()
   const logFormRef = useRef<HTMLFormElement>(null)
   const editDialogRef = useRef<HTMLDialogElement>(null)
+  const editBackdropClose = useBackdropClose()
   const editFormRef = useRef<HTMLFormElement>(null)
   const [isPending, startTransition] = useTransition()
   const [isDeleting, startDeleteTransition] = useTransition()
@@ -259,7 +262,7 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
       <dialog
         ref={dialogRef}
         className={styles.logDialog}
-        onClick={(e) => { if (e.target === dialogRef.current) dialogRef.current?.close() }}
+        {...backdropClose}
       >
         <div className={styles.logHeader}>
           <h3 className={styles.logTitle}>Registra: <em>{task.title}</em></h3>
@@ -517,7 +520,7 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
       <dialog
         ref={editDialogRef}
         className={styles.logDialog}
-        onClick={(e) => { if (e.target === editDialogRef.current) editDialogRef.current?.close() }}
+        {...editBackdropClose}
       >
         <div className={styles.logHeader}>
           <h3 className={styles.logTitle}>Modifica task</h3>
