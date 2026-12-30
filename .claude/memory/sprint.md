@@ -1,7 +1,7 @@
 # Sprint Corrente
 
 Stato del lavoro in corso. Aggiornato con `/sprint`.
-Ultimo aggiornamento: 2026-11-11
+Ultimo aggiornamento: 2026-12-30
 
 ---
 
@@ -14,6 +14,8 @@ Ultimo aggiornamento: 2026-11-11
 
 ### In corso
 
+- [ ] Prova in parallelo di `timesheet.gioix.dev` (dal 2026-12-30, circa una settimana): salvataggio voci, microfono, notifiche, installazione come app. Se va tutto bene, chiudere la porta 3000 sul router; Caddy si può togliere dopo
+- [ ] Controllare il primo backup notturno (`~/timesheet-backups/auto/backup.log`) e il primo reset della demo alle 04:00
 - [ ] T-0003 Rilascio 1.5.0 (aperto 2026-11-11). Fatto: commit 1de1cd3 `chore(release): 1.5.0`, merge --no-ff b0ccb57 su main; backup pre-rilascio sul Pi in `~/timesheet-backups/20261111-112537-pre-1.5.0/`; digest di rollback `ghcr.io/gioixxx/timesheet@sha256:0f5e36a340c35557ff58c40d98d0290eea38f59b763280d6c1ea7a887d008d42` (immagine del 25/09). Prossimi passi: (1) l'utente crea il tag annotato `v1.5.0` e fa il push (il Dot Git non lo fa); (2) rieseguire tsc e build, non ancora fatti dal Tester; (3) build GHCR verde; (4) deploy sul Pi con `docker compose up -d` (non un restart), a mano dall'utente; (5) verifica: `docker inspect timesheet --format '{{.Created}}'`, healthcheck, `docker compose ps`. Il deploy non è ancora fatto.
 - [ ] Watchtower non è mai stato attivo sul Pi — i deploy vanno spinti a mano con `force_update` finché non si configura
 - [ ] `deploy_app` "Permission denied" su `/DATA/AppData/timesheet` — **causa trovata il 2026-09-15** (dir `root:root`, utente SSH `gioixxx` uid 1000, SFTP senza sudo). Fix noto e a un comando: `sudo chown -R gioixxx:gioixxx /DATA/AppData/timesheet`. Non applicato, vedi [[tech-debt]]
@@ -22,6 +24,7 @@ Ultimo aggiornamento: 2026-11-11
 
 ### Completati
 
+- [x] **Pubblicazione su `gioix.dev` (2026-12-30)** — tunnel, demo su `timesheet-demo.gioix.dev`, istanza vera su `timesheet.gioix.dev` dietro Access, backup notturno sul Pi con ripristino provato (375 voci). L'istanza vera non è mai stata riavviata; vedi [[decisions]]
 - [x] **T-0002 Vista riepilogo mensile (2026-11-11)**: `/calendario/riepilogo`, Vitest in `npm test` (112 verdi), mergiato su main (b0ccb57). Aperto a mano: scroll all'hash e highlight dopo navigazione client; modifica e riapertura del riepilogo; AUTH_ENABLED=true; tastiera; zoom 200%; tema dark-sunset; parità su dati reali; Electron e Docker. Decisioni in [[decisions]].
 - [x] **Pulizia `CLAUDE.md` (solo ConsoleClaude) e versionamento dell'installazione ConsoleClaude (2026-11-11)** — T-0001; regole in [[decisions]], debito in [[tech-debt]]
 - [x] **Ore oltre le 8h (v1.4.0, 2026-09-25)** — al salvataggio di una voce di lavoro che supera

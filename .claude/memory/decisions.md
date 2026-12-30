@@ -16,6 +16,14 @@ Ogni decisione include motivazione e alternative valutate.
 
 -->
 
+### Pubblicazione su `gioix.dev` con Cloudflare Tunnel; demo separata dall'istanza vera
+
+**Data:** 2026-12-30
+**Decisione:** Un solo tunnel (`deploy/cloudflared/`) è l'ingresso di tutti i progetti sul Pi, un sottodominio per progetto. `timesheet.gioix.dev` porta all'istanza vera ed è protetto da Cloudflare Access (solo l'utente, codice via email, sessione di un mese); anche `cloudflared` rifiuta le richieste senza autorizzazione di Access. `timesheet-demo.gioix.dev` porta alla demo (`deploy/demo/`): stessa immagine a tag fisso, dati finti, database in RAM, utente già creato prima di aprire la porta, reset ogni notte alle 04:00 con il riavvio del container.
+**Perché:** L'utente vuole mostrare i progetti senza aprire una porta del router per ciascuno, e senza rischi per i dati che usa ogni giorno. La demo è separata perché l'istanza vera contiene clienti reali.
+**Alternative scartate:** Caddy condiviso con sottodomini DuckDNS (richiede comunque una porta aperta e lascia visibile l'IP di casa); Tailscale per l'istanza vera (va installato su ogni dispositivo); percorsi al posto dei sottodomini (con Next.js servono `basePath` e una build dedicata).
+**Impatto:** `deploy/`. Ogni progetto ha una rete Docker propria a cui si collega `cloudflared`: i progetti non si vedono tra loro. La rete della demo è `internal` con `gateway_mode_ipv4: isolated` (Docker 28 o successivo), quindi non raggiunge internet, la LAN né i servizi del Pi. `mem_limit` sul Pi è ignorato: il controller di memoria dei cgroup non è attivo nel kernel. Il traffico è in chiaro per Cloudflare. Manifest e service worker passano da Access: l'installazione come app dal nuovo indirizzo è da provare.
+
 ### Autenticazione single-user con sessione stateless (jose) + proxy.ts, solo per il deploy web
 
 **Data:** 2026-07-16

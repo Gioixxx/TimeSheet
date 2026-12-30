@@ -8,7 +8,7 @@
 **Stack:** nextjs
 **Repo:** F:/Root Progetti/PROJECTS/TimeSheet
 **Team:** [chi lavora al progetto]
-**Ultimo aggiornamento:** 2026-11-11
+**Ultimo aggiornamento:** 2026-12-30
 
 ## Contesto rapido
 
@@ -32,7 +32,10 @@ TimeSheet è un'applicazione per la gestione delle schede attività: registrazio
 
 - Le server action che salvano voci (`createTimeEntry`, `updateTimeEntry`, `logTaskAsEntry`) restituiscono `SaveEntryResult`: con `{ ok: false, overflow }` **non hanno scritto nulla** e aspettano la scelta straordinario/spostamento. Un nuovo punto di inserimento deve gestirlo (pannello `OverflowPrompt`), altrimenti la voce si perde in silenzio. Regole in [[decisions]].
 - L'app gira sia come Electron desktop locale (mai esposto) sia come Docker su CasaOS/Pi dell'utente (esposto su internet). Il login (vedi [[decisions]]) è gated dal flag `AUTH_ENABLED`: assente/false per Electron e dev locale, `"true"` solo in `docker-compose.yml`. Non dare per scontato che l'auth sia sempre attiva quando si modifica codice in quest'area.
-- L'istanza Docker/CasaOS è su **`https://myservergio.duckdns.org:3000`**: Caddy (`timesheet-caddy`) tiene la porta 3000 con certificato Let's Encrypt via DNS-01 DuckDNS (`DUCKDNS_TOKEN` nel `.env` del Pi) e inoltra a `timesheet:3000`, non più pubblicato sull'host. `COOKIE_SECURE` non è più impostato (cookie `Secure`). HTTPS serve anche al microfono del form. Il compose del Pi va **modificato, non sostituito** con quello del repo (default `IAPI_BASE_URL` diverso) — vedi [[decisions]].
+- **`gioix.dev` passa da un Cloudflare Tunnel** (`cloudflared` sul Pi, nessuna porta sul router): `timesheet.gioix.dev` = istanza vera, **dietro Cloudflare Access**; `timesheet-demo.gioix.dev` = demo pubblica con dati finti. Stack in `~/stacks/` sul Pi, sorgenti in `deploy/`; gli indirizzi si assegnano su Cloudflare, non nel compose. Mai collegare un indirizzo all'istanza vera senza Access — vedi [[decisions]].
+- **Backup automatico dell'istanza vera**: cron sul Pi alle 02:30, `~/timesheet-backups/auto/`, ultime 30 copie già verificate (`deploy/backup/backup.sh`, esito in `backup.log`). Solo sul Pi per scelta dell'utente, non riproporre la copia sul PC.
+- Un nome nuovo su `gioix.dev` va **creato prima di aprirlo**: il router di casa ricorda per circa 30 minuti che «non esiste» e risponde lui anche a chi interroga 1.1.1.1. Per provarlo subito: rete mobile o DNS sicuro nel browser.
+- Il vecchio indirizzo dell'istanza Docker/CasaOS, in parallelo finché non si chiude la porta 3000 sul router, è **`https://myservergio.duckdns.org:3000`**: Caddy (`timesheet-caddy`) tiene la porta 3000 con certificato Let's Encrypt via DNS-01 DuckDNS (`DUCKDNS_TOKEN` nel `.env` del Pi) e inoltra a `timesheet:3000`, non più pubblicato sull'host. `COOKIE_SECURE` non è più impostato (cookie `Secure`). HTTPS serve anche al microfono del form. Il compose del Pi va **modificato, non sostituito** con quello del repo (default `IAPI_BASE_URL` diverso) — vedi [[decisions]].
 - **SSH diretto al Pi funziona** e spesso è più veloce dell'MCP `pi-deploy` per diagnosticare:
   `ssh -i ~/.ssh/id_ed25519_pi5_casaos gioixxx@192.168.1.50` (alias `pi5-casaos` in `~/.ssh/config`).
   La chiave va passata **esplicita**: l'agent di default non ce l'ha e si becca `Permission denied`.

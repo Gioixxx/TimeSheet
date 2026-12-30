@@ -28,6 +28,26 @@ Aggiornato da `/session-end`.
 
 <!-- Item che introducono rischio o duplicazione ma non bloccano -->
 
+### Backup dell'istanza vera sullo stesso disco dei dati
+**Priorità:** Media
+**Area:** Deploy / Backup
+**Data:** 2026-12-30
+**Introdotto da:** `deploy/backup/backup.sh`
+**Descrizione:** Le copie notturne stanno sul Pi, sullo stesso disco del volume Docker.
+**Perché rimandato:** L'utente ha scelto di tenerle solo sul Pi, non sul PC.
+**Impatto attuale:** Copre errori e cancellazioni, non la rottura del disco.
+**Risoluzione suggerita:** Una chiavetta USB collegata al Pi come seconda destinazione.
+
+### `prisma/timesheet.db` è versionato
+**Priorità:** Media
+**Area:** Repository
+**Data:** 2026-12-30
+**Introdotto da:** commit storici, precedenti al `.gitignore` attuale
+**Descrizione:** Il database di sviluppo è tracciato da git. L'immagine Docker lo elimina, il repo no.
+**Perché rimandato:** L'utente deve decidere se riscrivere anche la cronologia.
+**Impatto attuale:** Ogni uso locale rischia di finire in un commit.
+**Risoluzione suggerita:** `git rm --cached prisma/timesheet.db`, voce `prisma/*.db` nel `.gitignore`, poi valutare la pulizia della cronologia.
+
 ### Watchtower non attivo sul Pi
 **Priorità:** Media
 **Area:** Deploy / CasaOS
