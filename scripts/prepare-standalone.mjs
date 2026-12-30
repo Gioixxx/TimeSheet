@@ -1,3 +1,4 @@
+import { execSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -28,5 +29,15 @@ if (!fs.existsSync(staticSrc)) {
 fs.mkdirSync(path.dirname(staticDest), { recursive: true });
 fs.cpSync(staticSrc, staticDest, { recursive: true });
 fs.cpSync(publicSrc, publicDest, { recursive: true });
+
+// Electron copia questo file al primo avvio. Non è versionato: se manca, si crea vuoto dalle migrazioni.
+const templateDb = path.join(root, "prisma", "timesheet.db");
+if (!fs.existsSync(templateDb)) {
+  execSync("npx prisma migrate deploy", {
+    cwd: root,
+    stdio: "inherit",
+    env: { ...process.env, DATABASE_URL: "file:./timesheet.db" },
+  });
+}
 
 console.log("Standalone bundle ready:", standalone);

@@ -38,15 +38,15 @@ Aggiornato da `/session-end`.
 **Impatto attuale:** Copre errori e cancellazioni, non la rottura del disco.
 **Risoluzione suggerita:** Una chiavetta USB collegata al Pi come seconda destinazione.
 
-### `prisma/timesheet.db` è versionato
+### `prisma/timesheet.db` resta nella cronologia git
 **Priorità:** Media
 **Area:** Repository
 **Data:** 2026-12-30
 **Introdotto da:** commit storici, precedenti al `.gitignore` attuale
-**Descrizione:** Il database di sviluppo è tracciato da git. L'immagine Docker lo elimina, il repo no.
-**Perché rimandato:** L'utente deve decidere se riscrivere anche la cronologia.
-**Impatto attuale:** Ogni uso locale rischia di finire in un commit.
-**Risoluzione suggerita:** `git rm --cached prisma/timesheet.db`, voce `prisma/*.db` nel `.gitignore`, poi valutare la pulizia della cronologia.
+**Descrizione:** Il file non è più tracciato (ignorato, e `prepare-standalone.mjs` lo genera vuoto se manca), ma le versioni vecchie si scaricano ancora dai commit e dai tag del repo pubblico.
+**Perché rimandato:** Toglierle richiede di riscrivere la cronologia e un push forzato: decide l'utente.
+**Impatto attuale:** Pochi dati di sviluppo (al massimo 2 clienti, 4 progetti, 2 voci), nessun utente né password.
+**Risoluzione suggerita:** `git filter-repo --invert-paths --path prisma/timesheet.db`, poi push forzato di rami e tag.
 
 ### Watchtower non attivo sul Pi
 **Priorità:** Media
