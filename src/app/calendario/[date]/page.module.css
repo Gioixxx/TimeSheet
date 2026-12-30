@@ -73,6 +73,20 @@
   .stats {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dateTitle {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .addLink {
+    margin-left: auto;
+  }
 }
 
 .statCard {

@@ -118,6 +118,7 @@
 
 /* Calendar */
 .calendarWrap {
+  --week-col: 52px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -126,7 +127,7 @@
 
 .dayHeaders {
   display: grid;
-  grid-template-columns: repeat(7, 1fr) 52px;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) var(--week-col);
   border-bottom: 1px solid var(--border);
 }
 
@@ -142,7 +143,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr) 52px;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) var(--week-col);
 }
 
 .cell {
@@ -316,14 +317,44 @@
 }
 
 @media (max-width: 500px) {
+  .page {
+    padding-inline: 12px;
+  }
+  .monthNav {
+    gap: 8px;
+  }
+  .monthTitle {
+    min-width: 0;
+  }
+  .calendarWrap {
+    --week-col: 40px;
+  }
+  .dayHeader {
+    font-size: 0.58rem;
+    letter-spacing: 0;
+    padding: 8px 0;
+  }
   .cell {
     min-height: 52px;
-    padding: 5px 4px 4px;
+    padding: 5px 3px 4px;
+    overflow: hidden;
   }
   .cellDay {
     font-size: 0.72rem;
   }
   .cellHours {
     font-size: 0.62rem;
+  }
+  .cellOvertime {
+    font-size: 0.55rem;
+  }
+  .cellFestivo {
+    font-size: 0.5rem;
+    letter-spacing: 0;
+  }
+  .weekTotalCell {
+    min-height: 52px;
+    font-size: 0.56rem;
+    padding: 6px 1px 4px;
   }
 }

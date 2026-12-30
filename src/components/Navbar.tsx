@@ -22,33 +22,35 @@ export default function Navbar({
   showLogout?: boolean
 }) {
   const pathname = usePathname()
+  // Riepilogo e giorno stanno sotto il calendario: la voce è evidenziata ma resta un link
+  const isInCalendar = pathname.startsWith('/calendario/')
   const now = new Date()
   const dateLabel = `${DAY_NAMES[now.getDay()]} ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`
 
   return (
     <header className={styles.header}>
-      <div>
+      <div className={styles.brand}>
         <h1 className={styles.title}>
           Time<span className={styles.titleAccent}>sheet</span>
         </h1>
         <p className={styles.subtitle}>{dateLabel}</p>
       </div>
-      {centerSlot ?? <SearchBar />}
+      <div className={styles.center}>{centerSlot ?? <SearchBar />}</div>
       <nav className={styles.nav}>
         {pathname === '/' ? (
-          <span className={styles.navLinkActive}><List size={14} />Lista</span>
+          <span className={styles.navLinkActive} aria-current="page"><List size={14} aria-hidden /><span className={styles.navLabel}>Lista</span></span>
         ) : (
-          <Link href="/" className={styles.navLink}><List size={14} />Lista</Link>
+          <Link href="/" className={styles.navLink}><List size={14} aria-hidden /><span className={styles.navLabel}>Lista</span></Link>
         )}
         {pathname === '/calendario' ? (
-          <span className={styles.navLinkActive}><CalendarDays size={14} />Calendario</span>
+          <span className={styles.navLinkActive} aria-current="page"><CalendarDays size={14} aria-hidden /><span className={styles.navLabel}>Calendario</span></span>
         ) : (
-          <Link href="/calendario" className={styles.navLink}><CalendarDays size={14} />Calendario</Link>
+          <Link href="/calendario" className={isInCalendar ? styles.navLinkActive : styles.navLink} aria-current={isInCalendar ? 'true' : undefined}><CalendarDays size={14} aria-hidden /><span className={styles.navLabel}>Calendario</span></Link>
         )}
         {pathname === '/oggi' ? (
-          <span className={styles.navLinkActive}><Sun size={14} />Oggi</span>
+          <span className={styles.navLinkActive} aria-current="page"><Sun size={14} aria-hidden /><span className={styles.navLabel}>Oggi</span></span>
         ) : (
-          <Link href="/oggi" className={styles.navLink}><Sun size={14} />Oggi</Link>
+          <Link href="/oggi" className={styles.navLink}><Sun size={14} aria-hidden /><span className={styles.navLabel}>Oggi</span></Link>
         )}
         <ThemeSelector />
         {showLogout && <LogoutButton />}

@@ -79,3 +79,46 @@
   border-radius: 99px;
   background: var(--primary-solid);
 }
+
+.center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* Sotto questa larghezza titolo, ricerca (o mese) e menu non stanno su una riga:
+   la parte centrale scende sotto, a tutta larghezza. */
+@media (max-width: 780px) {
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .center {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/* Su telefono restano le icone; il testo resta per i lettori di schermo. */
+@media (max-width: 500px) {
+  .navLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* La data va a capo invece di spingere il menu su un'altra riga */
+  .brand {
+    flex: 1 1 110px;
+    min-width: 0;
+  }
+
+  .navLink,
+  .navLinkActive {
+    padding: 8px 10px;
+  }
+}
