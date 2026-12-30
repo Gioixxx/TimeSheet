@@ -1,11 +1,12 @@
 'use client'
 
-import { useRef, useTransition, useState, useEffect } from 'react'
+import { useId, useRef, useTransition, useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Pencil, X } from 'lucide-react'
 import { timeEntrySchema, type TimeEntryInput } from '@/lib/schemas'
 import { updateTimeEntry } from '@/app/actions'
+import { actionErrorMessage } from '@/lib/action-error'
 import type { OverflowChoice, OverflowInfo } from '@/lib/day-overflow'
 import OverflowPrompt, { overflowKey } from './OverflowPrompt'
 import styles from './EditButton.module.css'
@@ -25,12 +26,14 @@ type EntrySnapshot = {
 
 export default function EditButton({ entry }: { entry: EntrySnapshot }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const fieldId = useId()
   const [isPending, startTransition] = useTransition()
 
   const [ore, setOre] = useState(Math.floor(entry.duration / 60))
   const [minuti, setMinuti] = useState(entry.duration % 60)
   const [giorni, setGiorni] = useState(Math.round(entry.duration / 480 * 10) / 10)
   const [overflow, setOverflow] = useState<{ info: OverflowInfo; key: string } | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const defaultValues: TimeEntryInput = {
     title: entry.title,
@@ -74,19 +77,25 @@ export default function EditButton({ entry }: { entry: EntrySnapshot }) {
     setMinuti(entry.duration % 60)
     setGiorni(Math.round(entry.duration / 480 * 10) / 10)
     setOverflow(null)
+    setSaveError(null)
     dialogRef.current?.showModal()
   }
   const close = () => dialogRef.current?.close()
 
   const save = (data: TimeEntryInput, choice?: OverflowChoice) => {
+    setSaveError(null)
     startTransition(async () => {
-      const result = await updateTimeEntry(entry.id, data, choice)
-      if (!result.ok) {
-        setOverflow({ info: result.overflow, key: overflowKey(data) })
-        return
+      try {
+        const result = await updateTimeEntry(entry.id, data, choice)
+        if (!result.ok) {
+          setOverflow({ info: result.overflow, key: overflowKey(data) })
+          return
+        }
+        setOverflow(null)
+        close()
+      } catch (error) {
+        setSaveError(actionErrorMessage(error))
       }
-      setOverflow(null)
-      close()
     })
   }
 
@@ -98,6 +107,7 @@ export default function EditButton({ entry }: { entry: EntrySnapshot }) {
       <button
         className={listStyles.deleteButton}
         title="Modifica"
+        aria-label={`Modifica ${entry.title}`}
         onClick={open}
       >
         <Pencil size={14} />
@@ -116,8 +126,8 @@ export default function EditButton({ entry }: { entry: EntrySnapshot }) {
         <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
           <div className={styles.row}>
             <div className={styles.field}>
-              <label className={styles.label}>Titolo *</label>
-              <input {...register('title')} className={styles.input} />
+              <label className={styles.label} htmlFor={`${fieldId}-title`}>Titolo *</label>
+              <input id={`${fieldId}-title`} {...register('title')} className={styles.input} />
               {errors.title && <p className={styles.error}>{errors.title.message}</p>}
             </div>
             <div className={styles.field}>
@@ -148,18 +158,19 @@ export default function EditButton({ entry }: { entry: EntrySnapshot }) {
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>Descrizione</label>
-            <textarea {...register('description')} className={styles.textarea} rows={2} />
+            <label className={styles.label} htmlFor={`${fieldId}-description`}>Descrizione</label>
+            <textarea id={`${fieldId}-description`} {...register('description')} className={styles.textarea} rows={2} />
           </div>
 
           <div className={styles.row}>
             <div className={styles.field}>
-              <label className={styles.label}>Durata *</label>
+              <span className={styles.label}>Durata *</span>
               <input type="hidden" {...register('duration')} />
               {isFerie ? (
                 <div className={styles.durationPair}>
                   <input
                     type="number" min={0.5} max={30} step={0.5}
+                    aria-label="Durata, giorni"
                     value={giorni}
                     onChange={(e) => setGiorni(parseFloat(e.target.value) || 1)}
                     className={`${styles.input} ${styles.durationUnitInput}`}
@@ -170,6 +181,7 @@ export default function EditButton({ entry }: { entry: EntrySnapshot }) {
                 <div className={styles.durationPair}>
                   <input
                     type="number" min={0} max={23}
+                    aria-label="Durata, ore"
                     value={ore}
                     onChange={(e) => setOre(parseInt(e.target.value) || 0)}
                     className={`${styles.input} ${styles.durationUnitInput}`}
@@ -177,6 +189,7 @@ export default function EditButton({ entry }: { entry: EntrySnapshot }) {
                   <span className={styles.durationUnitLabel}>h</span>
                   <input
                     type="number" min={0} max={59}
+                    aria-label="Durata, minuti"
                     value={minuti}
                     onChange={(e) => setMinuti(parseInt(e.target.value) || 0)}
                     className={`${styles.input} ${styles.durationUnitInput}`}
@@ -187,26 +200,26 @@ export default function EditButton({ entry }: { entry: EntrySnapshot }) {
               {errors.duration && <p className={styles.error}>{errors.duration.message}</p>}
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Data *</label>
-              <input type="date" {...register('date')} className={styles.input} />
+              <label className={styles.label} htmlFor={`${fieldId}-date`}>Data *</label>
+              <input id={`${fieldId}-date`} type="date" {...register('date')} className={styles.input} />
               {errors.date && <p className={styles.error}>{errors.date.message}</p>}
             </div>
           </div>
 
           <div className={styles.row}>
             <div className={styles.field}>
-              <label className={styles.label}>Cliente</label>
-              <input {...register('clientName')} className={styles.input} placeholder="Nome cliente" />
+              <label className={styles.label} htmlFor={`${fieldId}-client`}>Cliente</label>
+              <input id={`${fieldId}-client`} {...register('clientName')} className={styles.input} placeholder="Nome cliente" />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Progetto</label>
-              <input {...register('projectName')} className={styles.input} placeholder="Nome progetto" />
+              <label className={styles.label} htmlFor={`${fieldId}-project`}>Progetto</label>
+              <input id={`${fieldId}-project`} {...register('projectName')} className={styles.input} placeholder="Nome progetto" />
             </div>
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>Tag (virgola)</label>
-            <input {...register('tags')} className={styles.input} placeholder="bug-fix, meeting…" />
+            <label className={styles.label} htmlFor={`${fieldId}-tags`}>Tag (virgola)</label>
+            <input id={`${fieldId}-tags`} {...register('tags')} className={styles.input} placeholder="bug-fix, meeting…" />
           </div>
 
           {pendingOverflow && (
@@ -217,6 +230,8 @@ export default function EditButton({ entry }: { entry: EntrySnapshot }) {
               onCancel={() => setOverflow(null)}
             />
           )}
+
+          {saveError && <p className={styles.error} role="alert">{saveError}</p>}
 
           <div className={styles.actions}>
             <button type="button" className={styles.cancelBtn} onClick={close} disabled={isPending}>

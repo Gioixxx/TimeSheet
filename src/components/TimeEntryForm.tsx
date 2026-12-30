@@ -7,6 +7,7 @@ import { Plus, Mic, MicOff, Clock, Sparkles } from 'lucide-react'
 import { timeEntrySchema, type TimeEntryInput } from '@/lib/schemas'
 import { todayLocalIso } from '@/lib/dates'
 import { createTimeEntry, parseNaturalLanguageTimeEntry } from '@/app/actions'
+import { actionErrorMessage } from '@/lib/action-error'
 import type { OverflowChoice, OverflowInfo } from '@/lib/day-overflow'
 import OverflowPrompt, { overflowKey } from './OverflowPrompt'
 import styles from './TimeEntryForm.module.css'
@@ -72,8 +73,7 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
   const [giorni, setGiorni] = useState(1)
   // Eccedenza oltre le 8h in attesa di scelta; `fromNl` se la voce arriva da "Compila e salva"
   const [overflow, setOverflow] = useState<{ info: OverflowInfo; key: string; fromNl: boolean } | null>(null)
-
-  const today = todayLocalIso()
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const {
     register,
@@ -85,7 +85,7 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
     formState: { errors },
   } = useForm<TimeEntryInput>({
     resolver: zodResolver(timeEntrySchema),
-    defaultValues: { date: defaultDate ?? today, duration: 60, activityType: 'SUPPORTO' },
+    defaultValues: { date: defaultDate ?? todayLocalIso(), duration: 60, activityType: 'SUPPORTO' },
   })
 
   const activityType = watch('activityType')
@@ -145,18 +145,28 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
     [getValues, setValue]
   )
 
+  /** Svuota il form. La data torna a quella con cui si è aperta la pagina (`/oggi?date=…`), non a oggi. */
+  const resetForm = () => {
+    const date = defaultDate ?? todayLocalIso()
+    reset({ title: '', description: '', activityType: 'SUPPORTO', duration: 60, date, clientName: '', projectName: '', tags: '' })
+    setOre(1); setMinuti(0); setGiorni(1)
+  }
+
   const save = (data: TimeEntryInput, choice?: OverflowChoice) => {
+    setSaveError(null)
     startTransition(async () => {
-      const result = await createTimeEntry(data, choice)
-      if (!result.ok) {
-        setOverflow({ info: result.overflow, key: overflowKey(data), fromNl: false })
-        return
+      try {
+        const result = await createTimeEntry(data, choice)
+        if (!result.ok) {
+          setOverflow({ info: result.overflow, key: overflowKey(data), fromNl: false })
+          return
+        }
+        if (overflow?.fromNl) setNlText('')
+        setOverflow(null)
+        resetForm()
+      } catch (error) {
+        setSaveError(actionErrorMessage(error))
       }
-      if (overflow?.fromNl) setNlText('')
-      setOverflow(null)
-      const currentDate = todayLocalIso()
-      reset({ title: '', description: '', activityType: 'SUPPORTO', duration: 60, date: currentDate, clientName: '', projectName: '', tags: '' })
-      setOre(1); setMinuti(0); setGiorni(1)
     })
   }
 
@@ -185,32 +195,40 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
   const handleNlInterpret = () => {
     setNlError(null)
     startNlTransition(async () => {
-      const result = await parseNaturalLanguageTimeEntry(nlText)
-      if (!result.ok) {
-        setNlError(result.message)
-        return
+      try {
+        const result = await parseNaturalLanguageTimeEntry(nlText)
+        if (!result.ok) {
+          setNlError(result.message)
+          return
+        }
+        applyParsedToForm(result.data)
+      } catch (error) {
+        setNlError(actionErrorMessage(error))
       }
-      applyParsedToForm(result.data)
     })
   }
 
   const handleNlInterpretAndSave = () => {
     setNlError(null)
     startNlTransition(async () => {
-      const result = await parseNaturalLanguageTimeEntry(nlText)
-      if (!result.ok) {
-        setNlError(result.message)
-        return
+      try {
+        const result = await parseNaturalLanguageTimeEntry(nlText)
+        if (!result.ok) {
+          setNlError(result.message)
+          return
+        }
+        const saved = await createTimeEntry(result.data)
+        if (!saved.ok) {
+          // La voce interpretata passa nel form, dove l'utente sceglie cosa fare dell'eccedenza
+          applyParsedToForm(result.data)
+          setOverflow({ info: saved.overflow, key: overflowKey(result.data), fromNl: true })
+          return
+        }
+        setNlText('')
+        resetForm()
+      } catch (error) {
+        setNlError(actionErrorMessage(error))
       }
-      const saved = await createTimeEntry(result.data)
-      if (!saved.ok) {
-        // La voce interpretata passa nel form, dove l'utente sceglie cosa fare dell'eccedenza
-        applyParsedToForm(result.data)
-        setOverflow({ info: saved.overflow, key: overflowKey(result.data), fromNl: true })
-        return
-      }
-      setNlText('')
-      reset({ date: today, duration: 60, activityType: 'SUPPORTO' })
     })
   }
 
@@ -385,12 +403,13 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
 
         <div className={styles.row}>
           <div className={styles.field}>
-            <label className={styles.label}>Durata *</label>
+            <span className={styles.label}>Durata *</span>
             <input type="hidden" {...register('duration')} />
             {isFerie ? (
               <div className={styles.durationPair}>
                 <input
                   type="number"
+                  aria-label="Durata, giorni"
                   min={0.5}
                   max={30}
                   step={0.5}
@@ -404,6 +423,7 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
               <div className={styles.durationPair}>
                 <input
                   type="number"
+                  aria-label="Durata, ore"
                   min={0}
                   max={23}
                   value={ore}
@@ -413,6 +433,7 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
                 <span className={styles.durationUnitLabel}>h</span>
                 <input
                   type="number"
+                  aria-label="Durata, minuti"
                   min={0}
                   max={59}
                   value={minuti}
@@ -425,8 +446,9 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
             {errors.duration && <p className={styles.error}>{errors.duration.message}</p>}
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Data *</label>
+            <label className={styles.label} htmlFor="entry-date">Data *</label>
             <input
+              id="entry-date"
               {...register('date')}
               type="date"
               className={styles.input}
@@ -437,8 +459,9 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
 
         <div className={styles.row}>
           <div className={styles.field}>
-            <label className={styles.label}>Cliente</label>
+            <label className={styles.label} htmlFor="entry-client">Cliente</label>
             <input
+              id="entry-client"
               {...register('clientName')}
               list="clients-list"
               className={styles.input}
@@ -451,8 +474,9 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
             </datalist>
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Progetto</label>
+            <label className={styles.label} htmlFor="entry-project">Progetto</label>
             <input
+              id="entry-project"
               {...register('projectName')}
               list="projects-list"
               className={styles.input}
@@ -557,6 +581,8 @@ export default function TimeEntryForm({ clients, projects, tags, defaultDate }: 
             onCancel={() => setOverflow(null)}
           />
         )}
+
+        {saveError && <p className={styles.error} role="alert">{saveError}</p>}
 
         <button type="submit" disabled={isPending || !!pendingOverflow} className={styles.submitButton}>
           <Plus size={16} />

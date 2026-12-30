@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Bell, Plus } from 'lucide-react'
 import { createReminder } from '@/app/actions'
+import { actionErrorMessage } from '@/lib/action-error'
 import styles from './ReminderBoard.module.css'
 
 export function toDatetimeLocal(d: Date): string {
@@ -22,11 +23,13 @@ export default function ReminderForm() {
   const [recurrence, setRecurrence] = useState<RecurrenceValue>('')
   const [recurrenceEnd, setRecurrenceEnd] = useState('')
   const [isPending, startTransition] = useTransition()
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const reset = () => {
     setScheduledAt(quickTime(30))
     setRecurrence('')
     setRecurrenceEnd('')
+    setSaveError(null)
   }
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -38,16 +41,21 @@ export default function ReminderForm() {
     const recurrenceVal = recurrence || null
     const recurrenceEndIso = recurrenceEnd ? new Date(recurrenceEnd).toISOString() : null
 
+    setSaveError(null)
     startTransition(async () => {
-      await createReminder({
-        title,
-        notes,
-        scheduledAt: scheduledAtIso,
-        recurrence: recurrenceVal,
-        recurrenceEnd: recurrenceEndIso,
-      })
-      setOpen(false)
-      reset()
+      try {
+        await createReminder({
+          title,
+          notes,
+          scheduledAt: scheduledAtIso,
+          recurrence: recurrenceVal,
+          recurrenceEnd: recurrenceEndIso,
+        })
+        setOpen(false)
+        reset()
+      } catch (error) {
+        setSaveError(actionErrorMessage(error))
+      }
     })
   }
 
@@ -79,6 +87,7 @@ export default function ReminderForm() {
       <div className={styles.addRow}>
         <input
           type="datetime-local"
+          aria-label="Data e ora"
           className={styles.addInput}
           value={scheduledAt}
           onChange={(e) => setScheduledAt(e.target.value)}
@@ -97,6 +106,7 @@ export default function ReminderForm() {
       <div className={styles.recurrenceRow}>
         <select
           className={styles.addSelect}
+          aria-label="Ripetizione"
           value={recurrence}
           onChange={(e) => {
             setRecurrence(e.target.value as RecurrenceValue)
@@ -121,6 +131,8 @@ export default function ReminderForm() {
           />
         )}
       </div>
+
+      {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
 
       <div className={styles.addActions}>
         <button

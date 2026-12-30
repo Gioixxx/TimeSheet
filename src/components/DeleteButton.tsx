@@ -3,6 +3,7 @@
 import { useTransition } from 'react'
 import { Trash2 } from 'lucide-react'
 import { deleteTimeEntry } from '@/app/actions'
+import { actionErrorMessage } from '@/lib/action-error'
 import styles from './TimeEntryList.module.css'
 
 export default function DeleteButton({ id }: { id: string }) {
@@ -11,7 +12,11 @@ export default function DeleteButton({ id }: { id: string }) {
   const handleDelete = () => {
     if (!confirm('Eliminare questa voce?')) return
     startTransition(async () => {
-      await deleteTimeEntry(id)
+      try {
+        await deleteTimeEntry(id)
+      } catch (error) {
+        alert(actionErrorMessage(error))
+      }
     })
   }
 
@@ -20,6 +25,7 @@ export default function DeleteButton({ id }: { id: string }) {
       className={styles.deleteButton}
       disabled={isPending}
       title="Elimina"
+      aria-label="Elimina voce"
       onClick={handleDelete}
     >
       <Trash2 size={15} />

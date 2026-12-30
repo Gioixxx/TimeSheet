@@ -3,6 +3,7 @@
 import { useTransition, useState, useMemo } from 'react'
 import { Plus } from 'lucide-react'
 import { createTask } from '@/app/actions'
+import { actionErrorMessage } from '@/lib/action-error'
 import styles from './TaskBoard.module.css'
 
 const QUICK_PICK_LIMIT = 8
@@ -19,6 +20,7 @@ export default function AddTaskForm({ clients, projects }: Props) {
   const [stimaMin, setStimaMin] = useState(0)
   const [clientName, setClientName] = useState('')
   const [projectName, setProjectName] = useState('')
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const selectedClient = useMemo(() => {
     const n = clientName.trim().toLowerCase()
@@ -41,6 +43,7 @@ export default function AddTaskForm({ clients, projects }: Props) {
     setStimaMin(0)
     setClientName('')
     setProjectName('')
+    setSaveError(null)
   }
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -55,11 +58,16 @@ export default function AddTaskForm({ clients, projects }: Props) {
       projectName: projectName.trim() || undefined,
       estimatedMinutes,
     }
+    setSaveError(null)
     startTransition(async () => {
-      await createTask(data)
-      setOpen(false)
-      reset()
-      form.reset()
+      try {
+        await createTask(data)
+        setOpen(false)
+        reset()
+        form.reset()
+      } catch (error) {
+        setSaveError(actionErrorMessage(error))
+      }
     })
   }
 
@@ -180,6 +188,8 @@ export default function AddTaskForm({ clients, projects }: Props) {
           </div>
         </details>
       )}
+
+      {saveError && <p className={styles.logError} role="alert">{saveError}</p>}
 
       <div className={styles.addActions}>
         <button

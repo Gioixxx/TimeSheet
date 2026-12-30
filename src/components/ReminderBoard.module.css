@@ -569,3 +569,10 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* ── Errore di salvataggio (form nuovo e dialog di modifica) ─────────── */
+.formError {
+  font-size: 0.72rem;
+  color: var(--danger);
+  margin: 0;
+}

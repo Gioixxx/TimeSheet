@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useId, useRef, useState, useTransition, type TransitionStartFunction } from 'react'
 import { Check, CheckCheck, Trash2, Pencil, X, Save } from 'lucide-react'
 import {
   completeReminder,
@@ -8,6 +8,7 @@ import {
   deleteReminder,
   updateReminder,
 } from '@/app/actions'
+import { actionErrorMessage } from '@/lib/action-error'
 import { toDatetimeLocal } from './ReminderForm'
 import styles from './ReminderBoard.module.css'
 
@@ -24,6 +25,7 @@ type RecurrenceValue = '' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 
 export default function ReminderActions({ reminder }: { reminder: ReminderData }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const fieldId = useId()
   const [isCompleting, startComplete] = useTransition()
   const [isClosingSeries, startCloseSeries] = useTransition()
   const [isDeleting, startDelete] = useTransition()
@@ -42,6 +44,8 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
     reminder.recurrenceEnd ? toDatetimeLocal(reminder.recurrenceEnd) : ''
   )
 
+  const [saveError, setSaveError] = useState<string | null>(null)
+
   const openDialog = () => {
     // Risincronizza i campi con i dati attuali
     setTitle(reminder.title)
@@ -49,21 +53,43 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
     setScheduledAt(toDatetimeLocal(reminder.scheduledAt))
     setRecurrence((reminder.recurrence as RecurrenceValue) ?? '')
     setRecurrenceEnd(reminder.recurrenceEnd ? toDatetimeLocal(reminder.recurrenceEnd) : '')
+    setSaveError(null)
     dialogRef.current?.showModal()
   }
 
   const handleSave = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setSaveError(null)
     startSave(async () => {
-      await updateReminder(reminder.id, {
-        title: title.trim(),
-        notes: notes.trim() || undefined,
-        scheduledAt: new Date(scheduledAt).toISOString(),
-        recurrence: recurrence || null,
-        recurrenceEnd: recurrenceEnd ? new Date(recurrenceEnd).toISOString() : null,
-      })
-      dialogRef.current?.close()
+      try {
+        await updateReminder(reminder.id, {
+          title: title.trim(),
+          notes: notes.trim() || undefined,
+          scheduledAt: new Date(scheduledAt).toISOString(),
+          recurrence: recurrence || null,
+          recurrenceEnd: recurrenceEnd ? new Date(recurrenceEnd).toISOString() : null,
+        })
+        dialogRef.current?.close()
+      } catch (error) {
+        setSaveError(actionErrorMessage(error))
+      }
     })
+  }
+
+  /** Azioni dei pulsanti in lista: senza un form dove scrivere l'errore, si avvisa con `alert`. */
+  const run = (start: TransitionStartFunction, action: (id: string) => Promise<void>) => {
+    start(async () => {
+      try {
+        await action(reminder.id)
+      } catch (error) {
+        alert(actionErrorMessage(error))
+      }
+    })
+  }
+
+  const handleDelete = () => {
+    if (!confirm('Eliminare questo reminder?')) return
+    run(startDelete, deleteReminder)
   }
 
   const busy = isCompleting || isClosingSeries || isDeleting || isSaving
@@ -73,7 +99,7 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
       <div className={styles.reminderActions}>
         <button
           className={styles.reminderCompleteBtn}
-          onClick={() => startComplete(() => completeReminder(reminder.id))}
+          onClick={() => run(startComplete, completeReminder)}
           disabled={busy}
           title={isRecurring ? 'Segna come fatta questa occorrenza' : 'Segna come completato'}
         >
@@ -83,7 +109,7 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
         {isRecurring && (
           <button
             className={styles.reminderCompleteBtn}
-            onClick={() => startCloseSeries(() => completeReminderSeries(reminder.id))}
+            onClick={() => run(startCloseSeries, completeReminderSeries)}
             disabled={busy}
             title="Termina l'intera serie ricorrente"
             aria-label="Termina serie"
@@ -103,7 +129,7 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
         </button>
         <button
           className={styles.reminderDeleteBtn}
-          onClick={() => startDelete(() => deleteReminder(reminder.id))}
+          onClick={handleDelete}
           disabled={busy}
           title="Elimina reminder"
           aria-label="Elimina"
@@ -131,8 +157,9 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
 
         <form onSubmit={handleSave} className={styles.editForm}>
           <div className={styles.editField}>
-            <label className={styles.editLabel}>Titolo *</label>
+            <label className={styles.editLabel} htmlFor={`${fieldId}-title`}>Titolo *</label>
             <input
+              id={`${fieldId}-title`}
               className={styles.editInput}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -143,8 +170,9 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
           </div>
 
           <div className={styles.editField}>
-            <label className={styles.editLabel}>Note</label>
+            <label className={styles.editLabel} htmlFor={`${fieldId}-notes`}>Note</label>
             <input
+              id={`${fieldId}-notes`}
               className={styles.editInput}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -154,8 +182,9 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
           </div>
 
           <div className={styles.editField}>
-            <label className={styles.editLabel}>Data e ora *</label>
+            <label className={styles.editLabel} htmlFor={`${fieldId}-when`}>Data e ora *</label>
             <input
+              id={`${fieldId}-when`}
               type="datetime-local"
               className={styles.editInput}
               value={scheduledAt}
@@ -165,8 +194,9 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
           </div>
 
           <div className={styles.editField}>
-            <label className={styles.editLabel}>Ripetizione</label>
+            <label className={styles.editLabel} htmlFor={`${fieldId}-recurrence`}>Ripetizione</label>
             <select
+              id={`${fieldId}-recurrence`}
               className={styles.editSelect}
               value={recurrence}
               onChange={(e) => {
@@ -184,8 +214,9 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
 
           {recurrence && (
             <div className={styles.editField}>
-              <label className={styles.editLabel}>Fine ripetizione (opzionale)</label>
+              <label className={styles.editLabel} htmlFor={`${fieldId}-end`}>Fine ripetizione (opzionale)</label>
               <input
+                id={`${fieldId}-end`}
                 type="datetime-local"
                 className={styles.editInput}
                 value={recurrenceEnd}
@@ -193,6 +224,8 @@ export default function ReminderActions({ reminder }: { reminder: ReminderData }
               />
             </div>
           )}
+
+          {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
 
           <div className={styles.editActions}>
             <button

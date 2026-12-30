@@ -10,6 +10,7 @@ import {
   type ActivityType,
 } from '@/lib/activity-types'
 import { deleteTask, logTaskAsEntry, updateTask } from '@/app/actions'
+import { actionErrorMessage } from '@/lib/action-error'
 import type { OverflowChoice, OverflowInfo } from '@/lib/day-overflow'
 import OverflowPrompt, { overflowKey } from './OverflowPrompt'
 import styles from './TaskBoard.module.css'
@@ -36,6 +37,7 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const logFormRef = useRef<HTMLFormElement>(null)
   const editDialogRef = useRef<HTMLDialogElement>(null)
+  const editFormRef = useRef<HTMLFormElement>(null)
   const [isPending, startTransition] = useTransition()
   const [isDeleting, startDeleteTransition] = useTransition()
   const [isEditing, startEditTransition] = useTransition()
@@ -46,8 +48,11 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
   const [logOre, setLogOre] = useState(initOre)
   const [logMin, setLogMin] = useState(initMin)
   const [logGiorni, setLogGiorni] = useState(1)
-  const [stimaOre, setStimaOre] = useState(initOre)
+  // A differenza della durata da registrare, una stima assente resta assente (0h 0m), non 1h
+  const initStimaOre = Math.floor((task.estimatedMinutes ?? 0) / 60)
+  const [stimaOre, setStimaOre] = useState(initStimaOre)
   const [stimaMin, setStimaMin] = useState(initMin)
+  const [editError, setEditError] = useState<string | null>(null)
 
   // Campi della voce, precompilati dal task ma modificabili prima di registrare
   const [logType, setLogType] = useState<ActivityType>('SUPPORTO')
@@ -125,6 +130,11 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
       tags: logTags.trim() || undefined,
     }
 
+    if (!entry.title) {
+      setLogError('Il titolo è obbligatorio.')
+      return
+    }
+
     setLogError(null)
     startTransition(async () => {
       try {
@@ -135,8 +145,8 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
         }
         setOverflow(null)
         dialogRef.current?.close()
-      } catch {
-        setLogError('Controlla i campi: titolo e durata sono obbligatori.')
+      } catch (error) {
+        setLogError(actionErrorMessage(error))
       }
     })
   }
@@ -144,6 +154,15 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
   const handleLog = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     submitLog()
+  }
+
+  const openEditDialog = () => {
+    // Risincronizza i campi col task: le modifiche annullate non devono ricomparire
+    editFormRef.current?.reset()
+    setStimaOre(initStimaOre)
+    setStimaMin(initMin)
+    setEditError(null)
+    editDialogRef.current?.showModal()
   }
 
   const handleEdit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -154,14 +173,26 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
     const clientName = (fd.get('clientName') as string) || undefined
     const projectName = (fd.get('projectName') as string) || undefined
     const estimatedMinutes = (stimaOre * 60 + stimaMin) || undefined
+    setEditError(null)
     startEditTransition(async () => {
-      await updateTask(task.id, { title, notes, clientName, projectName, estimatedMinutes })
-      editDialogRef.current?.close()
+      try {
+        await updateTask(task.id, { title, notes, clientName, projectName, estimatedMinutes })
+        editDialogRef.current?.close()
+      } catch (error) {
+        setEditError(actionErrorMessage(error))
+      }
     })
   }
 
   const handleDelete = () => {
-    startDeleteTransition(() => deleteTask(task.id))
+    if (!confirm('Eliminare questa attività?')) return
+    startDeleteTransition(async () => {
+      try {
+        await deleteTask(task.id)
+      } catch (error) {
+        alert(actionErrorMessage(error))
+      }
+    })
   }
 
   return (
@@ -172,7 +203,7 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
           <div style={{ display: 'flex', gap: 2 }}>
             <button
               className={styles.editTaskBtn}
-              onClick={() => editDialogRef.current?.showModal()}
+              onClick={openEditDialog}
               title="Modifica task"
               aria-label="Modifica"
             >
@@ -243,8 +274,6 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
         </div>
 
         <form ref={logFormRef} onSubmit={handleLog} className={styles.logForm}>
-          {logError && <p className={styles.logError}>{logError}</p>}
-
           <div className={styles.logField}>
             <label className={styles.logLabel} htmlFor={`log-title-${task.id}`}>Titolo *</label>
             <input
@@ -278,11 +307,12 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
 
           <div className={styles.logRow}>
             <div className={styles.logField}>
-              <label className={styles.logLabel}>Durata *</label>
+              <span className={styles.logLabel}>Durata *</span>
               {isFerie ? (
                 <div className={styles.logDurationPair}>
                   <input
                     type="number" min={0.5} max={30} step={0.5}
+                    aria-label="Durata, giorni"
                     value={logGiorni}
                     onChange={(e) => setLogGiorni(parseFloat(e.target.value) || 1)}
                     className={`${styles.logInput} ${styles.logDurationUnitInput}`}
@@ -293,6 +323,7 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
                 <div className={styles.logDurationPair}>
                   <input
                     type="number" min={0} max={23}
+                    aria-label="Durata, ore"
                     value={logOre}
                     onChange={(e) => setLogOre(parseInt(e.target.value) || 0)}
                     className={`${styles.logInput} ${styles.logDurationUnitInput}`}
@@ -300,6 +331,7 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
                   <span className={styles.logDurationUnitLabel}>h</span>
                   <input
                     type="number" min={0} max={59}
+                    aria-label="Durata, minuti"
                     value={logMin}
                     onChange={(e) => setLogMin(parseInt(e.target.value) || 0)}
                     className={`${styles.logInput} ${styles.logDurationUnitInput}`}
@@ -309,8 +341,9 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
               )}
             </div>
             <div className={styles.logField}>
-              <label className={styles.logLabel}>Data *</label>
+              <label className={styles.logLabel} htmlFor={`log-date-${task.id}`}>Data *</label>
               <input
+                id={`log-date-${task.id}`}
                 name="date"
                 type="date"
                 value={logDate}
@@ -322,8 +355,9 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
           </div>
 
           <div className={styles.logField}>
-            <label className={styles.logLabel}>Descrizione</label>
+            <label className={styles.logLabel} htmlFor={`log-description-${task.id}`}>Descrizione</label>
             <textarea
+              id={`log-description-${task.id}`}
               name="description"
               defaultValue={task.notes ?? ''}
               rows={2}
@@ -461,6 +495,8 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
             />
           )}
 
+          {logError && <p className={styles.logError} role="alert">{logError}</p>}
+
           <div className={styles.logActions}>
             <button
               type="button"
@@ -495,10 +531,11 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
           </button>
         </div>
 
-        <form onSubmit={handleEdit} className={styles.logForm}>
+        <form ref={editFormRef} onSubmit={handleEdit} className={styles.logForm}>
           <div className={styles.logField}>
-            <label className={styles.logLabel}>Titolo *</label>
+            <label className={styles.logLabel} htmlFor={`edit-title-${task.id}`}>Titolo *</label>
             <input
+              id={`edit-title-${task.id}`}
               name="title"
               type="text"
               defaultValue={task.title}
@@ -508,8 +545,9 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
           </div>
 
           <div className={styles.logField}>
-            <label className={styles.logLabel}>Note</label>
+            <label className={styles.logLabel} htmlFor={`edit-notes-${task.id}`}>Note</label>
             <textarea
+              id={`edit-notes-${task.id}`}
               name="notes"
               defaultValue={task.notes ?? ''}
               rows={2}
@@ -519,8 +557,9 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
 
           <div className={styles.logRow}>
             <div className={styles.logField}>
-              <label className={styles.logLabel}>Cliente</label>
+              <label className={styles.logLabel} htmlFor={`edit-client-${task.id}`}>Cliente</label>
               <input
+                id={`edit-client-${task.id}`}
                 name="clientName"
                 type="text"
                 defaultValue={task.clientName ?? ''}
@@ -528,8 +567,9 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
               />
             </div>
             <div className={styles.logField}>
-              <label className={styles.logLabel}>Progetto</label>
+              <label className={styles.logLabel} htmlFor={`edit-project-${task.id}`}>Progetto</label>
               <input
+                id={`edit-project-${task.id}`}
                 name="projectName"
                 type="text"
                 defaultValue={task.projectName ?? ''}
@@ -539,10 +579,11 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
           </div>
 
           <div className={styles.logField}>
-            <label className={styles.logLabel}>Stima</label>
+            <span className={styles.logLabel}>Stima</span>
             <div className={styles.logDurationPair}>
               <input
                 type="number" min={0} max={999}
+                aria-label="Stima, ore"
                 value={stimaOre}
                 onChange={(e) => setStimaOre(parseInt(e.target.value) || 0)}
                 className={`${styles.logInput} ${styles.logDurationUnitInput}`}
@@ -550,6 +591,7 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
               <span className={styles.logDurationUnitLabel}>h</span>
               <input
                 type="number" min={0} max={59}
+                aria-label="Stima, minuti"
                 value={stimaMin}
                 onChange={(e) => setStimaMin(parseInt(e.target.value) || 0)}
                 className={`${styles.logInput} ${styles.logDurationUnitInput}`}
@@ -557,6 +599,8 @@ export default function TaskCard({ task, clients, projects, tags }: Props) {
               <span className={styles.logDurationUnitLabel}>min</span>
             </div>
           </div>
+
+          {editError && <p className={styles.logError} role="alert">{editError}</p>}
 
           <div className={styles.logActions}>
             <button
