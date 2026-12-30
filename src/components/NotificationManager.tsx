@@ -1,8 +1,12 @@
 'use client'
 
 import { useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 
 const POLL_INTERVAL = 60_000 // 1 minuto
+
+/** Pagine senza sessione: niente richiesta di permesso né controllo dei reminder. */
+const AUTH_PATHS = ['/login', '/setup']
 
 type ReminderPayload = {
   id: string
@@ -38,8 +42,30 @@ function playNotificationSound() {
   }
 }
 
+/**
+ * Mostra la notifica dal service worker, se è attivo: Chrome su Android vieta `new Notification()`
+ * (lancia TypeError). Il costruttore resta per i browser senza service worker.
+ */
+async function showNotification(reminder: ReminderPayload) {
+  const options: NotificationOptions = {
+    body: reminder.notes ?? undefined,
+    icon: '/icon.svg',
+    tag: `reminder-${reminder.id}`,
+  }
+  const registration = await navigator.serviceWorker?.getRegistration()
+  if (registration?.active) {
+    await registration.showNotification(reminder.title, options)
+  } else {
+    new Notification(reminder.title, options)
+  }
+}
+
 export default function NotificationManager() {
+  const isAuthPage = AUTH_PATHS.includes(usePathname())
+
   useEffect(() => {
+    if (isAuthPage) return
+
     // In Electron le notifiche OS sono gestite dal main process — evito duplicati
     if (typeof navigator !== 'undefined' && navigator.userAgent.includes('Electron')) return
 
@@ -65,19 +91,15 @@ export default function NotificationManager() {
           if (!res.ok) return
           const reminders: ReminderPayload[] = await res.json()
 
-          if (reminders.length > 0) playNotificationSound()
-
-          for (const reminder of reminders) {
-            new Notification(reminder.title, {
-              body: reminder.notes ?? undefined,
-              icon: '/icon.svg',
-              tag: `reminder-${reminder.id}`,
-            })
+          for (const [index, reminder] of reminders.entries()) {
+            await showNotification(reminder)
+            // Il suono segue la prima notifica riuscita: da solo non dice nulla all'utente
+            if (index === 0) playNotificationSound()
             // Marca come notificato (fire-and-forget)
             fetch(`/api/reminders/${reminder.id}/notified`, { method: 'POST' }).catch(() => {})
           }
         } catch {
-          // Ignora errori di rete
+          // Rete assente o notifica rifiutata: si riprova al prossimo giro
         }
       }
 
@@ -91,7 +113,7 @@ export default function NotificationManager() {
       cancelled = true
       if (intervalId !== undefined) clearInterval(intervalId)
     }
-  }, [])
+  }, [isAuthPage])
 
   return null
 }

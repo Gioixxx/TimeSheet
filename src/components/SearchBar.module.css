@@ -201,3 +201,14 @@
   border-radius: 4px;
   padding: 1px 5px;
 }
+
+/* Come in Navbar.module.css: qui la ricerca ha una riga tutta sua. */
+@media (max-width: 780px) {
+  .container {
+    max-width: none;
+  }
+
+  .dropdown {
+    min-width: 0;
+  }
+}

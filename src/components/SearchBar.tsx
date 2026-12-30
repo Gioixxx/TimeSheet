@@ -61,28 +61,36 @@ export default function SearchBar() {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-    if (query.trim().length < 2) {
+    const q = query.trim()
+    if (q.length < 2) {
       setResults([])
       setOpen(false)
       return
     }
     setLoading(true)
-    debounceRef.current = setTimeout(async () => {
+    // La cleanup annulla la richiesta precedente: una risposta lenta non deve sostituire i
+    // risultati di una ricerca più recente, né riaprire l'elenco a campo svuotato.
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(query.trim())}`)
-        const data = await res.json()
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+        if (!res.ok) throw new Error(`Ricerca non riuscita: ${res.status}`)
+        const data: Entry[] = await res.json()
+        if (controller.signal.aborted) return
         setResults(data)
         setOpen(true)
       } catch {
-        setResults([])
+        if (!controller.signal.aborted) setResults([])
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }, 300)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [query])
 
   // Close dropdown when clicking outside
@@ -103,8 +111,16 @@ export default function SearchBar() {
     inputRef.current?.focus()
   }
 
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key !== 'Escape' || !open) return
+    // Il primo Esc chiude solo l'elenco; senza preventDefault il campo si svuoterebbe
+    e.preventDefault()
+    setOpen(false)
+    inputRef.current?.focus()
+  }
+
   return (
-    <div className={styles.container} ref={containerRef}>
+    <div className={styles.container} ref={containerRef} onKeyDown={onKeyDown}>
       <div className={styles.inputWrap}>
         <Search size={13} className={styles.icon} />
         <input
