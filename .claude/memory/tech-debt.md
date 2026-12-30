@@ -28,6 +28,26 @@ Aggiornato da `/session-end`.
 
 <!-- Item che introducono rischio o duplicazione ma non bloccano -->
 
+### Backup dell'istanza vera sullo stesso disco dei dati
+**Priorità:** Media
+**Area:** Deploy / Backup
+**Data:** 2026-12-30
+**Introdotto da:** `deploy/backup/backup.sh`
+**Descrizione:** Le copie notturne stanno sul Pi, sullo stesso disco del volume Docker.
+**Perché rimandato:** L'utente ha scelto di tenerle solo sul Pi, non sul PC.
+**Impatto attuale:** Copre errori e cancellazioni, non la rottura del disco.
+**Risoluzione suggerita:** Una chiavetta USB collegata al Pi come seconda destinazione.
+
+### `prisma/timesheet.db` è versionato
+**Priorità:** Media
+**Area:** Repository
+**Data:** 2026-12-30
+**Introdotto da:** commit storici, precedenti al `.gitignore` attuale
+**Descrizione:** Il database di sviluppo è tracciato da git. L'immagine Docker lo elimina, il repo no.
+**Perché rimandato:** L'utente deve decidere se riscrivere anche la cronologia.
+**Impatto attuale:** Ogni uso locale rischia di finire in un commit.
+**Risoluzione suggerita:** `git rm --cached prisma/timesheet.db`, voce `prisma/*.db` nel `.gitignore`, poi valutare la pulizia della cronologia.
+
 ### Watchtower non attivo sul Pi
 **Priorità:** Media
 **Area:** Deploy / CasaOS
@@ -111,6 +131,26 @@ solo passando la chiave esplicita (`ssh -i ~/.ssh/id_ed25519_pi5_casaos`), l'age
 ## Bassa priorità
 
 <!-- Miglioramenti non urgenti, pulizia, refactoring cosmetici -->
+
+### Git: hook di commit lento, timeout a circa 2 minuti
+**Priorità:** Bassa
+**Area:** Git, hook di commit
+**Data:** 2026-11-11
+**Introdotto da:** sessione T-0003, commit di rilascio 1de1cd3 (exit 143 dopo circa 2 minuti; il commit è stato creato comunque)
+**Descrizione:** Il `git commit` supera il timeout del Dot Git, ma il commit riesce. Causa probabile: un hook lento, non ancora verificata.
+**Perché rimandato:** non blocca il lavoro, il commit riesce.
+**Impatto attuale:** rischio di ripetere il commit o di credere che sia fallito.
+**Risoluzione suggerita:** cronometrare `git commit` a mano, individuare l'hook lento e limitarlo ai file in stage o spostarlo in CI.
+
+### Rami git da chiudere dopo il rilascio 1.5.0
+**Priorità:** Bassa
+**Area:** Git
+**Data:** 2026-11-11
+**Introdotto da:** merge --no-ff b0ccb57 di `feat/riepilogo-mensile` su main, sessione T-0002/T-0003
+**Descrizione:** Restano il ramo `feat/riepilogo-mensile` (locale e su origin) e il ramo locale `chore/t0001-consoleclaude`.
+**Perché rimandato:** non tocca il codice; si cancella a mano dopo il push di v1.5.0.
+**Impatto attuale:** disordine nei rami e confusione su cosa è già mergiato.
+**Risoluzione suggerita:** dopo il push, `git branch -d` sui rami locali mergiati e `git push origin --delete` su quello remoto, a mano dall'utente.
 
 ### Reconcile di claude-libs con `modules: []` non verificato
 **Priorità:** Bassa
