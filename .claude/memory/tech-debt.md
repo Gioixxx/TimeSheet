@@ -88,14 +88,6 @@ solo passando la chiave esplicita (`ssh -i ~/.ssh/id_ed25519_pi5_casaos`), l'age
 **Impatto attuale:** Blocca l'uso di `deploy_app` per sincronizzare config future — ogni modifica a `docker-compose.yml`/`.env` sul Pi richiede editing manuale **seguito da una vera ricreazione del container**, non un semplice restart.
 **Risoluzione suggerita:** Verificare proprietario/permessi di `/DATA/AppData/timesheet` sul Pi e allinearli all'utente SSH usato da `pi-deploy`.
 
-### Contrasto della voce attiva di CalendarViewSwitch
-**Priorità:** Media
-**Area:** UI / a11y
-**Data:** 2026-11-11
-**Introdotto da:** T-0002 (Revisore)
-**Descrizione:** `.active` usa testo `#fff` su `--primary`: circa 4,47:1 in dark-midnight (default), sotto 4,5:1 in dark-sunset (~2,1:1), dark-forest (~2,5:1), dark-ocean (~2,8:1). Testo di 0,78rem. Calcolo a mano, non misurato.
-**Risoluzione suggerita:** `color: var(--primary-hover); background: var(--primary-glow); border: 1px solid var(--border-focus)`, come `.addLink`; oppure token `--on-primary` per tema (lavoro più ampio).
-
 ### Regole mensili duplicate tra calendario e riepilogo
 **Priorità:** Media
 **Area:** `calendario/page.tsx` (righe 125-168, 181-197), `src/lib/month-summary.ts`, `MonthNav`
@@ -103,30 +95,6 @@ solo passando la chiave esplicita (`ssh -i ~/.ssh/id_ed25519_pi5_casaos`), l'age
 **Introdotto da:** T-0002
 **Descrizione:** Stesse regole in due punti, nessun test che leghi calendario e riepilogo; navigazione mese copiata in `MonthNav`.
 **Risoluzione suggerita:** Migrare il calendario a `month-summary.ts` e `MonthNav`, con test di parità su un mese reale prima di togliere il codice vecchio.
-
-### calendario/page.tsx non valida ?month e calcola "oggi" in UTC
-**Priorità:** Media
-**Area:** `src/app/calendario/page.tsx` (`parseInt` su `month`, `getUTC*` righe 93, 169, 177)
-**Data:** 2026-11-11
-**Introdotto da:** T-0002 (lettura del codice, non provato a runtime sul calendario)
-**Descrizione:** `?month=abc` può rompere la pagina; "oggi" in UTC invece del fuso locale della convenzione `dates.ts`.
-**Risoluzione suggerita:** Usare `parseMonthParam` e `todayLocalIso()` anche nel calendario, insieme alla migrazione sopra.
-
-### Possibile discrepanza riepilogo/calendario tra 00:00 e 02:00 locali
-**Priorità:** Media
-**Area:** evidenziazione di "oggi" (calendario UTC, riepilogo `todayLocalIso`)
-**Data:** 2026-11-11
-**Introdotto da:** T-0002
-**Descrizione:** Nelle prime due ore del giorno locale le due schermate possono evidenziare giorni diversi. Non tocca i totali. Il Tester segnala anche che il rischio sta nel chiamante (query Prisma e `todayLocalIso`), non coperto da test.
-**Risoluzione suggerita:** Unificare il calcolo di "oggi" con il punto sopra; aggiungere un test di confine sul chiamante.
-
-### Navbar sfora a 390 px (pre-esistente, aggravato dalla pagina nuova)
-**Priorità:** Media
-**Area:** `src/components/Navbar.module.css` (nessuna media query)
-**Data:** 2026-11-11
-**Introdotto da:** anteriore a T-0002
-**Descrizione:** `scrollWidth` 647 sul riepilogo, 712 su `/calendario`, 575 su `/oggi`: scorrimento orizzontale già oggi. Il riepilogo non aggiunge tab.
-**Risoluzione suggerita:** Sotto i 500 px tab a sola icona con `aria-label`, e `flex-wrap` sull'header.
 
 ## Bassa priorità
 
@@ -211,6 +179,42 @@ solo passando la chiave esplicita (`ssh -i ~/.ssh/id_ed25519_pi5_casaos`), l'age
 ## Archiviato
 
 <!-- Item risolti — non eliminare, servono come storico -->
+
+### Contrasto della voce attiva di CalendarViewSwitch
+**Priorità:** Media
+**Area:** UI / a11y
+**Data:** 2026-11-11
+**Introdotto da:** T-0002 (Revisore)
+**Descrizione:** `.active` usa testo `#fff` su `--primary`: circa 4,47:1 in dark-midnight (default), sotto 4,5:1 in dark-sunset (~2,1:1), dark-forest (~2,5:1), dark-ocean (~2,8:1). Testo di 0,78rem. Calcolo a mano, non misurato.
+**Risoluzione suggerita:** `color: var(--primary-hover); background: var(--primary-glow); border: 1px solid var(--border-focus)`, come `.addLink`; oppure token `--on-primary` per tema (lavoro più ampio).
+**Risolto:** 2026-12-30, ramo `fix/verifica-ui`: token `--primary-solid` per tema (bianco ad almeno 4,5:1), misurato nel browser in tutti e 9 i temi.
+
+### calendario/page.tsx non valida ?month e calcola "oggi" in UTC
+**Priorità:** Media
+**Area:** `src/app/calendario/page.tsx` (`parseInt` su `month`, `getUTC*` righe 93, 169, 177)
+**Data:** 2026-11-11
+**Introdotto da:** T-0002 (lettura del codice, non provato a runtime sul calendario)
+**Descrizione:** `?month=abc` può rompere la pagina; "oggi" in UTC invece del fuso locale della convenzione `dates.ts`.
+**Risoluzione suggerita:** Usare `parseMonthParam` e `todayLocalIso()` anche nel calendario, insieme alla migrazione sopra.
+**Risolto:** 2026-12-30, ramo `fix/verifica-ui`: `parseMonthParam` e `todayLocalIso()` anche nel calendario; reminder raggruppati per giorno locale.
+
+### Possibile discrepanza riepilogo/calendario tra 00:00 e 02:00 locali
+**Priorità:** Media
+**Area:** evidenziazione di "oggi" (calendario UTC, riepilogo `todayLocalIso`)
+**Data:** 2026-11-11
+**Introdotto da:** T-0002
+**Descrizione:** Nelle prime due ore del giorno locale le due schermate possono evidenziare giorni diversi. Non tocca i totali. Il Tester segnala anche che il rischio sta nel chiamante (query Prisma e `todayLocalIso`), non coperto da test.
+**Risoluzione suggerita:** Unificare il calcolo di "oggi" con il punto sopra; aggiungere un test di confine sul chiamante.
+**Risolto:** 2026-12-30, ramo `fix/verifica-ui`: «oggi» viene da `todayLocalIso()` in entrambe le viste.
+
+### Navbar sfora a 390 px (pre-esistente, aggravato dalla pagina nuova)
+**Priorità:** Media
+**Area:** `src/components/Navbar.module.css` (nessuna media query)
+**Data:** 2026-11-11
+**Introdotto da:** anteriore a T-0002
+**Descrizione:** `scrollWidth` 647 sul riepilogo, 712 su `/calendario`, 575 su `/oggi`: scorrimento orizzontale già oggi. Il riepilogo non aggiunge tab.
+**Risoluzione suggerita:** Sotto i 500 px tab a sola icona con `aria-label`, e `flex-wrap` sull'header.
+**Risolto:** 2026-12-30, ramo `fix/verifica-ui`: header con `flex-wrap`, sola icona sotto 500 px; nessuno scorrimento orizzontale da 360 px in su.
 
 ### Esempio (da rimuovere quando si popola)
 **Priorità:** Bassa
