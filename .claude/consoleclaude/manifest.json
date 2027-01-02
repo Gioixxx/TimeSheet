@@ -1,7 +1,7 @@
 {
   "format": 1,
   "library": "0.1.1",
-  "libraryRevision": "2026-12-30T08:44:51Z",
+  "libraryRevision": "2026-12-30T12:54:54Z",
   "stack": "electron",
   "stacks": [
     "electron",
@@ -14,7 +14,7 @@
     "a11y"
   ],
   "installedAt": "2026-11-11T09:05:47.373Z",
-  "updatedAt": "2026-12-30T09:09:44.091Z",
+  "updatedAt": "2026-12-31T10:38:06.566Z",
   "files": {
     ".claude/commands/electron-check.md": "sha256:211132b1c0b087676c1f226ebea6367ca0e1044cfbc5cf1140836674e53be3ec",
     ".claude/commands/legacy-style.md": "sha256:7fa054937489704fb01eb4ed80348a955d184785cac6a137f7a2a6b394b8ff6a",
@@ -80,7 +80,7 @@
     ".claude/consoleclaude/workflows/testing-reference.md": "sha256:246311b0210ec7f63d60d344a03d9f78a71d683537ce667676152b71c75ff228",
     ".claude/consoleclaude/workflows/testing.md": "sha256:3edc81f4eaca7bd94fb6c6d66a11d6c26825bca2b458850e51cb9ab26cc4a9e5",
     ".claude/consoleclaude/workflows/token-economics-reference.md": "sha256:c5492787d83550335283f72e8a4e208d3f12647079f0ec79604cab6996afffd1",
-    ".claude/consoleclaude/workflows/token-economics.md": "sha256:f445a4d56b2db9122e199b73b78dacd57eaad2343879af771645c82368cb0bdc",
+    ".claude/consoleclaude/workflows/token-economics.md": "sha256:ea694abafa114017cb9964b4fc99f2b9c1f45826e801f76de93df03214edadb6",
     ".claude/consoleclaude/workflows/verifica.md": "sha256:8be9d38c77cf6ed910b35af21a9f6324773f5d9ad1fc50a4e007be7c396c2fa2",
     ".claude/skills/precise-code/SKILL.md": "sha256:32c3e380ab73105009be22fe37881907dbd1eacef32b7bc2805d5595f2d73295",
     ".claude/skills/receiving-code-review/SKILL.md": "sha256:4a9020871f7d0061a3fc88c5d671157428048799dd1ff370ee74a3eef833df0b",
