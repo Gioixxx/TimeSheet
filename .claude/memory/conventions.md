@@ -47,8 +47,16 @@ Caricate da Claude durante review e generazione di codice.
 
 ### Pagine di vista mensile: mese da query validata, oggi in fuso locale
 **Contesto:** Qualunque pagina con `?month=YYYY-MM`.
-**Regola:** Leggere il mese con `parseMonthParam` (regex `^\d{4}-(0[1-9]|1[0-2])$`, anno 1970-2100), fallback al mese corrente; "oggi" con `todayLocalIso()`. Il calendario non ancora si adegua (vedi tech-debt).
+**Regola:** Leggere il mese con `parseMonthParam` (regex `^\d{4}-(0[1-9]|1[0-2])$`, anno 1970-2100), fallback al mese corrente; "oggi" con `todayLocalIso()`. Vale anche per il calendario dal 2026-12-30. Per un giorno `YYYY-MM-DD` c'è `isDateKey`, che rifiuta il 31 febbraio.
 **Perché diverge dalle libs globali:** Regola specifica di TimeSheet, emersa dal confronto tra calendario e riepilogo.
+
+### Colori solo dai token di tema
+**Contesto:** 9 temi, 3 chiari: un colore fisso nel CSS diventa illeggibile in alcuni.
+**Regola:** Nei moduli CSS si usano i token di `src/lib/themes.ts` (riserva in `globals.css`). Testo bianco su primario: `--primary-solid`, non `--primary`; testo colorato: `--primary-text`; finestre e tendine: `--bg-elevated`; post-it: `--note-*`; stati: `--amber-text`, `--success-text`, `--info-text`. Un token nuovo va definito in tutti i temi, perché `ThemeProvider` sovrascrive e non rimuove.
+
+### Server action chiamate dal client e finestre di modifica
+**Contesto:** Un errore non gestito sostituisce la pagina e fa perdere ciò che si è scritto.
+**Regola:** Ogni chiamata sta in `try/catch` con `actionErrorMessage(error)` (`src/lib/action-error.ts`), che rilancia i redirect di Next. Un nuovo `<dialog>` usa `useBackdropClose()` (`src/hooks/`), mai un controllo solo su `onClick`: selezionando il testo e rilasciando fuori la finestra si chiuderebbe.
 
 ## Vincoli noti
 

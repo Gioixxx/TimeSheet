@@ -44,6 +44,7 @@ TimeSheet è un'applicazione per la gestione delle schede attività: registrazio
 - **Prima di un deploy, verifica da quanto è ferma l'immagine**: `docker inspect timesheet
   --format '{{.Created}}'`. Senza Watchtower le build verdi su GHCR **non** arrivano da sole sul Pi —
   a settembre 2026 il container aveva due mesi di ritardo su `main` (vedi [[tech-debt]]).
+- **Aggiornare il Pi, procedura collaudata (2026-12-30, tre volte)**: attendere la build GHCR; prima la demo, cambiando `TIMESHEET_DEMO_TAG=sha-<commit>` in `~/stacks/timesheet-demo/.env`; poi `~/stacks/timesheet-backup/backup.sh`; provare la nuova immagine su una copia dei dati con `--network none`; infine `docker pull …:latest` e `sudo docker compose up -d --no-deps timesheet` in `/DATA/AppData/timesheet` (così Caddy non si tocca). Confrontare conteggi e `integrity_check` prima e dopo. Rollback: ritaggare `latest` dal `sha-` precedente, che resta sul Pi.
 - Il backup pre-rilascio vive in `~/timesheet-backups/<timestamp>/` sul Pi: `docker cp timesheet:/data`
   (DB **e** `.auth-secret` — senza quest'ultimo tutte le sessioni decadono) più i file di config via
   `sudo`, e il digest dell'immagine per il rollback.
