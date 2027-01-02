@@ -27,6 +27,7 @@ services:
       - egress
       - timesheet-demo
       - timesheet
+      - dashboard
     restart: unless-stopped
     healthcheck:
       # Vero solo se il tunnel è davvero collegato a Cloudflare.
@@ -44,4 +45,7 @@ networks:
   # Rete dello stack personale, creata dal docker-compose.yml nella radice del repo.
   timesheet:
     name: timesheet_default
+    external: true
+  # Rete della dashboard di produzione, creata da ~/stacks/dashboard.
+  dashboard:
     external: true
